@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+    BEST PRACTICE: The API project references Application and Infrastructure.
+    It's the "composition root" — the place where all dependencies are wired up.
+    It's as thin as possible: just endpoints, DI config, and middleware.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- OpenAPI / Swagger for API documentation -->
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SunSeeker.Application\SunSeeker.Application.csproj" />
+    <ProjectReference Include="..\SunSeeker.Infrastructure\SunSeeker.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SunSeeker Holidays — C# Developer Bootcamp</title>
+<style>
+:root {
+  --sun: #F59E0B; --sun-light: #FEF3C7; --sun-dark: #D97706;
+  --sea: #0EA5E9; --sea-light: #E0F2FE; --sea-dark: #0369A1;
+  --sand: #F5F0E8; --sand-dark: #E7DFD0;
+  --palm: #10B981; --palm-light: #D1FAE5; --palm-dark: #047857;
+  --coral: #F43F5E; --coral-light: #FFE4E6;
+  --navy: #1E293B; --slate: #475569; --light: #F8FAFC;
+  --git: #F97316; --git-light: #FFF7ED;
+  --radius: 12px; --shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--sand); color: var(--navy); line-height: 1.7; }
+.hero { background: linear-gradient(135deg, var(--sea-dark) 0%, var(--sea) 50%, var(--sun) 100%); color: white; padding: 3rem 2rem; text-align: center; }
+.hero h1 { font-size: 2.4rem; margin-bottom: 0.5rem; }
+.hero p { font-size: 1.1rem; opacity: 0.9; max-width: 700px; margin: 0 auto; }
+.nav-bar { background: white; border-bottom: 3px solid var(--sun); padding: 1rem 2rem; position: sticky; top: 0; z-index: 100; box-shadow: var(--shadow); }
+.nav-bar .filters { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.nav-bar button { padding: 0.5rem 1.2rem; border: 2px solid var(--sea); border-radius: 20px; background: white; color: var(--sea-dark); cursor: pointer; font-weight: 600; font-size: 0.9rem; transition: all 0.2s; }
+.nav-bar button:hover, .nav-bar button.active { background: var(--sea); color: white; }
+.progress-wrap { max-width: 900px; margin: 1.5rem auto; padding: 0 2rem; }
+.progress-bar { height: 12px; background: var(--sand-dark); border-radius: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--palm), var(--sun)); border-radius: 6px; transition: width 0.5s; }
+.progress-text { text-align: center; font-size: 0.85rem; color: var(--slate); margin-top: 0.3rem; }
+.container { max-width: 920px; margin: 0 auto; padding: 2rem; }
+.module { background: white; border-radius: var(--radius); margin-bottom: 2rem; box-shadow: var(--shadow); overflow: hidden; border-left: 5px solid var(--sea); }
+.module[data-track="fw48"] { border-left-color: var(--coral); }
+.module[data-track="net10"] { border-left-color: var(--palm); }
+.module-header { padding: 1.5rem 2rem; cursor: pointer; display: flex; align-items: center; gap: 1rem; transition: background 0.2s; }
+.module-header:hover { background: var(--light); }
+.module-header .check { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--sand-dark); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; cursor: pointer; transition: all 0.2s; }
+.module-header .check.done { background: var(--palm); border-color: var(--palm); color: white; }
+.module-header .info { flex: 1; }
+.module-header .info h2 { font-size: 1.15rem; color: var(--navy); }
+.module-header .info .meta { font-size: 0.8rem; color: var(--slate); }
+.module-header .arrow { font-size: 1.4rem; color: var(--slate); transition: transform 0.3s; }
+.module.open .module-header .arrow { transform: rotate(90deg); }
+.module-body { display: none; padding: 0 2rem 2rem; }
+.module.open .module-body { display: block; }
+.badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 10px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-core { background: var(--sea-light); color: var(--sea-dark); }
+.badge-fw48 { background: var(--coral-light); color: var(--coral); }
+.badge-net10 { background: var(--palm-light); color: var(--palm-dark); }
+.why-box { background: var(--sun-light); border-left: 4px solid var(--sun); padding: 1rem 1.2rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1rem 0; }
+.why-box h4 { color: var(--sun-dark); margin-bottom: 0.3rem; font-size: 0.95rem; }
+.tester-box { background: var(--sea-light); border-left: 4px solid var(--sea); padding: 1rem 1.2rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1rem 0; }
+.tester-box h4 { color: var(--sea-dark); margin-bottom: 0.3rem; font-size: 0.95rem; }
+.git-checkpoint { background: var(--git-light); border: 2px dashed var(--git); padding: 1rem 1.2rem; border-radius: var(--radius); margin: 1.2rem 0; }
+.git-checkpoint h4 { color: var(--git); margin-bottom: 0.4rem; font-size: 0.95rem; }
+.git-checkpoint code { background: #FED7AA; padding: 0.15rem 0.4rem; border-radius: 4px; font-size: 0.85rem; }
+.git-cmd { background: var(--navy); color: #FDE68A; padding: 0.6rem 1rem; border-radius: 6px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.82rem; margin-top: 0.5rem; display: block; white-space: pre-wrap; overflow-x: auto; }
+.exercise { background: var(--light); border: 2px solid var(--sea-light); border-radius: var(--radius); margin: 1.2rem 0; padding: 1.2rem; }
+.exercise h4 { color: var(--sea-dark); margin-bottom: 0.5rem; }
+.exercise .file-path { background: var(--navy); color: #93C5FD; padding: 0.3rem 0.8rem; border-radius: 6px; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 0.8rem; display: inline-block; margin: 0.3rem 0; }
+.exercise ol, .exercise ul { padding-left: 1.5rem; margin: 0.5rem 0; }
+.exercise li { margin-bottom: 0.3rem; }
+.stuck-btn { background: var(--sun); color: white; border: none; padding: 0.5rem 1.2rem; border-radius: 20px; cursor: pointer; font-weight: 600; font-size: 0.85rem; margin-top: 0.8rem; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.4rem; }
+.stuck-btn:hover { background: var(--sun-dark); transform: translateY(-1px); }
+.stuck-btn .arrow-icon { transition: transform 0.3s; display: inline-block; }
+.stuck-btn.revealed .arrow-icon { transform: rotate(90deg); }
+.solution { display: none; margin-top: 0.8rem; }
+.solution.show { display: block; }
+.solution h5 { color: var(--sun-dark); margin-bottom: 0.4rem; font-size: 0.9rem; }
+pre { background: #1E293B; color: #E2E8F0; padding: 1rem 1.2rem; border-radius: 8px; font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; font-size: 0.82rem; overflow-x: auto; line-height: 1.6; margin: 0.5rem 0; position: relative; }
+code { background: #E2E8F0; padding: 0.1rem 0.4rem; border-radius: 3px; font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace; font-size: 0.88em; }
+pre code { background: none; padding: 0; }
+.module-body h3 { color: var(--sea-dark); margin: 1.5rem 0 0.5rem; padding-bottom: 0.3rem; border-bottom: 2px solid var(--sea-light); font-size: 1.05rem; }
+.module-body p { margin: 0.5rem 0; color: var(--navy); }
+.copy-btn { position: absolute; top: 0.5rem; right: 0.5rem; background: rgba(255,255,255,0.15); color: #94A3B8; border: 1px solid rgba(255,255,255,0.2); padding: 0.25rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.7rem; font-family: sans-serif; transition: all 0.2s; }
+.copy-btn:hover { background: rgba(255,255,255,0.25); color: white; }
+.part-divider { text-align: center; padding: 2rem 1rem; margin: 1rem 0; }
+.part-divider h2 { font-size: 1.6rem; color: var(--sea-dark); }
+.part-divider p { color: var(--slate); margin-top: 0.3rem; }
+@media (max-width: 640px) {
+  .hero h1 { font-size: 1.8rem; }
+  .module-header { padding: 1rem; }
+  .module-body { padding: 0 1rem 1.5rem; }
+  pre { font-size: 0.75rem; padding: 0.8rem; }
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <h1>SunSeeker Holidays</h1>
+  <p>C# Developer Bootcamp — From Tester to Coder</p>
+  <p style="font-size:0.9rem; margin-top:0.5rem; opacity:0.8;">Build a real .NET 10 holiday booking API from scratch, one module at a time.</p>
+</div>
+<div class="nav-bar">
+  <div class="filters">
+    <button class="active" data-filter="all">All Modules</button>
+    <button data-filter="net10">🟢 .NET 10 Track</button>
+    <button data-filter="fw48">🔴 .NET FW 4.8 Track</button>
+    <button data-filter="core">Core C# Only</button>
+  </div>
+</div>
+<div class="progress-wrap">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  <div class="progress-text" id="progressText">0 / 19 modules completed</div>
+</div>
+<div class="container" id="modules">
+
+<!-- ===== WEEK 0 ===== -->
+<div class="part-divider" data-track="shared"><h2>Week 0 — Getting Ready</h2><p>Set up your machine so everything works on day one.</p></div>
+
+<div class="module" data-track="core" data-module="0">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 0: Machine Setup &amp; Your First Build</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 45 mins &bull; Week 0</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <p>Before we write code, we need our tools ready. Think of it like a chef preparing their kitchen — having everything in place means you can focus on the creative work.</p>
+    <div class="why-box"><h4>Why does setup matter?</h4><p>As testers, you know environment issues cause false failures. A developer's machine is their test environment — if it's not right, nothing works reliably. Getting this sorted now saves hours of frustration later.</p></div>
+    <h3>What You Need Installed</h3>
+    <p>Open <code>setup-windows.html</code> in your browser and follow the 8 steps. Then run the verification script:</p>
+    <pre><code>cd C:\Dev\SunSeekerHolidays
+.\Verify-Setup.ps1</code></pre>
+    <p>Every check should show <strong>[PASS]</strong>. If you see [FAIL], the script tells you exactly what to fix.</p>
+
+    <div class="exercise">
+      <h4>Exercise 0.1 — Create the Solution</h4>
+      <p>Open PowerShell and run these commands one at a time:</p>
+<pre><code># Create the solution folder
+mkdir C:\Dev\SunSeekerHolidays
+cd C:\Dev\SunSeekerHolidays
+
+# Create a blank solution file
+dotnet new sln -n SunSeekerHolidays
+
+# Create the five projects
+dotnet new classlib -n SunSeeker.Domain -o src/SunSeeker.Domain
+dotnet new classlib -n SunSeeker.Application -o src/SunSeeker.Application
+dotnet new classlib -n SunSeeker.Infrastructure -o src/SunSeeker.Infrastructure
+dotnet new webapi -n SunSeeker.Api -o src/SunSeeker.Api --use-minimal-apis
+dotnet new xunit -n SunSeeker.Tests -o tests/SunSeeker.Tests
+
+# Add all projects to the solution
+dotnet sln add src/SunSeeker.Domain
+dotnet sln add src/SunSeeker.Application
+dotnet sln add src/SunSeeker.Infrastructure
+dotnet sln add src/SunSeeker.Api
+dotnet sln add tests/SunSeeker.Tests
+
+# Set up project references (which project can "see" which)
+dotnet add src/SunSeeker.Application reference src/SunSeeker.Domain
+dotnet add src/SunSeeker.Infrastructure reference src/SunSeeker.Domain
+dotnet add src/SunSeeker.Api reference src/SunSeeker.Application
+dotnet add src/SunSeeker.Api reference src/SunSeeker.Infrastructure
+dotnet add tests/SunSeeker.Tests reference src/SunSeeker.Domain
+dotnet add tests/SunSeeker.Tests reference src/SunSeeker.Application
+
+# Verify it builds
+dotnet build</code></pre>
+      <div class="why-box"><h4>Why five separate projects?</h4><p>Imagine a hotel with clear departments: Reception (API) talks to Booking Office (Application), which follows Hotel Policies (Domain), and uses the Filing Cabinet (Infrastructure). Tests are the hotel inspector. Each department has a clear job — this is <strong>Separation of Concerns</strong>.</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+        <h5>Expected folder structure:</h5>
+<pre><code>C:\Dev\SunSeekerHolidays\
+├── SunSeekerHolidays.sln
+├── src\
+│   ├── SunSeeker.Domain\          # Business rules (no dependencies)
+│   ├── SunSeeker.Application\     # Use cases, DTOs, service interfaces
+│   ├── SunSeeker.Infrastructure\  # Database, external services
+│   └── SunSeeker.Api\             # HTTP endpoints (the front door)
+└── tests\
+    └── SunSeeker.Tests\           # All our tests</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 0.2 — Initialise Git</h4>
+      <p>Version control tracks every change. If you break something, you can always go back — it's your safety net.</p>
+<pre><code>cd C:\Dev\SunSeekerHolidays
+git init
+git add .
+git commit -m "Module 0: Initial solution structure"</code></pre>
+      <div class="tester-box"><h4>Tester's Insight</h4><p>Git is like a test evidence log. Every commit is a snapshot of your code. If a bug appears later, you can compare commits to find exactly when it was introduced — just like tracing a defect to a specific build.</p></div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 0</h4>
+      <code class="git-cmd">git log --oneline
+# Should show: abc1234 Module 0: Initial solution structure</code>
+      <p style="margin-top:0.5rem;font-size:0.85rem;">If stuck, copy files from <code>solutions/module-00/</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PART 1 ===== -->
+<div class="part-divider" data-track="shared"><h2>Part 1 — C# Fundamentals</h2><p>Weeks 1–4: Learn the language by building the Domain layer of the SunSeeker API.</p></div>
+
+<!-- MODULE 1 -->
+<div class="module" data-track="core" data-module="1">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 1: Types, Variables &amp; Your First Entity</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 1</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 1</h4><p>Make sure Module 0 is committed. Joining mid-bootcamp? Copy from <code>solutions/module-00/</code></p></div>
+
+    <p>Every application deals with data — names, prices, dates. In C#, every piece of data has a <strong>type</strong> that determines what you can do with it and what mistakes the compiler catches for you.</p>
+    <h3>The Types You'll Use Most</h3>
+<pre><code>string   name        = "Costa del Sol";       // Text
+int      maxGuests   = 6;                      // Whole number
+decimal  price       = 149.99m;                // Money — ALWAYS decimal
+bool     isAvailable = true;                   // Yes/No
+DateTime createdAt   = DateTime.UtcNow;        // Date+time</code></pre>
+    <div class="why-box"><h4>Why <code>decimal</code> for money, not <code>double</code>?</h4><p><code>double</code> can't represent £0.10 exactly (try <code>0.1 + 0.2</code> — it gives <code>0.30000000000000004</code>). For money, this leads to penny-rounding errors across thousands of transactions. <code>decimal</code> uses base-10, so £149.99 is exact. This is a real-world bug that costs companies millions.</p></div>
+
+    <h3>Enums — Named Constants</h3>
+    <p>When a value can only be one of a fixed set (accommodation types), use an <strong>enum</strong>. Much safer than strings like <code>"hotel"</code> vs <code>"Hotel"</code> vs <code>"HOTEL"</code>.</p>
+
+    <div class="exercise">
+      <h4>Exercise 1.1 — Create the AccommodationType Enum</h4>
+      <div class="file-path">src/SunSeeker.Domain/Enums/AccommodationType.cs</div>
+      <p>Delete the auto-generated <code>Class1.cs</code> from the Domain project. Create an <code>Enums</code> folder and define an enum with: Hotel, Villa, Apartment, Hostel, Resort.</p>
+      <div class="tester-box"><h4>Tester's Insight</h4><p>Enums eliminate string comparison bugs entirely. Instead of testing "did they spell 'Hotel' correctly?", the compiler enforces valid values. Free automated validation on every input.</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>namespace SunSeeker.Domain.Enums;
+
+public enum AccommodationType
+{
+    Hotel = 0,
+    Villa = 1,
+    Apartment = 2,
+    Hostel = 3,
+    Resort = 4
+}</code></pre>
+        <p><strong>Why number each value?</strong> The database stores the number, not the text. Being explicit prevents surprises if someone reorders the enum later.</p>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 1.2 — Create BookingStatus and LoyaltyTier Enums</h4>
+      <div class="file-path">src/SunSeeker.Domain/Enums/BookingStatus.cs</div>
+      <p>Values: Pending (0), Confirmed (1), Cancelled (2), Completed (3)</p>
+      <div class="file-path">src/SunSeeker.Domain/Enums/LoyaltyTier.cs</div>
+      <p>Values: Bronze (0), Silver (1), Gold (2), Platinum (3)</p>
+      <div class="why-box"><h4>Why enums for booking statuses?</h4><p>A booking can only be in one of four states. With strings, <code>"confirmed"</code> vs <code>"Confirmed"</code> would silently fail. With enums, <code>BookingStatus.Confirmed</code> is the only way. The compiler is your first line of defence.</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// BookingStatus.cs
+namespace SunSeeker.Domain.Enums;
+
+public enum BookingStatus
+{
+    Pending = 0,
+    Confirmed = 1,
+    Cancelled = 2,
+    Completed = 3
+}
+
+// LoyaltyTier.cs
+namespace SunSeeker.Domain.Enums;
+
+public enum LoyaltyTier
+{
+    Bronze = 0,
+    Silver = 1,
+    Gold = 2,
+    Platinum = 3
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 1.3 — Start the Destination Entity</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Destination.cs</div>
+      <p>Create an <code>Entities</code> folder in the Domain project. Create a <code>Destination</code> class with these properties (simple public getters and setters for now — we'll add encapsulation in Module 5):</p>
+      <ol>
+        <li><code>Id</code> — <code>int</code></li>
+        <li><code>Name</code> — <code>string</code></li>
+        <li><code>Country</code> — <code>string</code></li>
+        <li><code>Description</code> — <code>string</code></li>
+        <li><code>PricePerNight</code> — <code>decimal</code></li>
+        <li><code>MaxGuests</code> — <code>int</code></li>
+        <li><code>Type</code> — <code>AccommodationType</code></li>
+        <li><code>StarRating</code> — <code>int</code></li>
+        <li><code>IsAvailable</code> — <code>bool</code></li>
+        <li><code>CreatedAt</code> — <code>DateTime</code></li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Domain.Entities;
+
+public class Destination
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string Country { get; set; } = string.Empty;
+    public string Description { get; set; } = string.Empty;
+    public decimal PricePerNight { get; set; }
+    public int MaxGuests { get; set; }
+    public AccommodationType Type { get; set; }
+    public int StarRating { get; set; }
+    public bool IsAvailable { get; set; }
+    public DateTime CreatedAt { get; set; }
+}</code></pre>
+        <p><code>= string.Empty</code> avoids null reference warnings. We'll upgrade to <code>private set</code> in Module 5.</p>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 1.4 — Build It</h4>
+<pre><code>cd C:\Dev\SunSeekerHolidays
+dotnet build</code></pre>
+      <p>You should see <code>Build succeeded</code> with 0 errors. If not, read the error — the compiler is trying to help. Common issues: missing <code>using</code>, typos, wrong folder.</p>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 1</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 1: Enums and Destination entity with basic types"</code>
+      <p style="margin-top:0.5rem;font-size:0.85rem;">Stuck? Copy from <code>solutions/module-01/</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 2 -->
+<div class="module" data-track="core" data-module="2">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 2: String Interpolation, Nullable Types &amp; More Entities</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 1</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 2</h4><p>Ensure Module 1 is committed. Stuck? Copy from <code>solutions/module-01/</code></p></div>
+
+    <h3>String Interpolation</h3>
+<pre><code>string name = "Costa del Sol";
+decimal price = 149.99m;
+// Old way (avoid):
+string msg = "Stay at " + name + " for £" + price + " per night";
+// Modern way:
+string msg = $"Stay at {name} for £{price:F2} per night";</code></pre>
+    <div class="why-box"><h4>Why interpolation?</h4><p>Easier to read, harder to get wrong, and you can format values inline — <code>{price:F2}</code> formats to 2 decimal places. When building API response messages, this is what you'll use.</p></div>
+
+    <h3>Nullable Types</h3>
+    <p>Sometimes a value doesn't exist yet. A booking that hasn't been cancelled has no <code>CancelledAt</code> date:</p>
+<pre><code>DateTime  createdAt   = DateTime.UtcNow;  // Always has a value
+DateTime? cancelledAt = null;              // Might not exist yet
+
+if (cancelledAt.HasValue)
+    Console.WriteLine($"Cancelled on {cancelledAt.Value:dd MMM yyyy}");</code></pre>
+
+    <div class="exercise">
+      <h4>Exercise 2.1 — Create the Customer Entity</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Customer.cs</div>
+      <p>Create a <code>Customer</code> class with: Id (int), FirstName (string), LastName (string), Email (string), Phone (string), LoyaltyPoints (int), Tier (LoyaltyTier), CreatedAt (DateTime). Add a computed property:</p>
+<pre><code>public string FullName => $"{FirstName} {LastName}";</code></pre>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Domain.Entities;
+
+public class Customer
+{
+    public int Id { get; set; }
+    public string FirstName { get; set; } = string.Empty;
+    public string LastName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Phone { get; set; } = string.Empty;
+    public int LoyaltyPoints { get; set; }
+    public LoyaltyTier Tier { get; set; } = LoyaltyTier.Bronze;
+    public DateTime CreatedAt { get; set; }
+
+    public string FullName => $"{FirstName} {LastName}";
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 2.2 — Create the Booking Entity</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Booking.cs</div>
+      <p>The booking is the heart of our system. Properties: Id, BookingReference (string), DestinationId (int), CustomerId (int), CheckIn (DateTime), CheckOut (DateTime), NumberOfGuests (int), SubTotal (decimal), Discount (decimal), Tax (decimal), TotalCost (decimal), Status (BookingStatus, default Pending), CreatedAt (DateTime), CancelledAt (DateTime? — nullable!).</p>
+      <p>Add a computed property: <code>public int Nights => (CheckOut - CheckIn).Days;</code></p>
+      <div class="why-box"><h4>Why is CancelledAt nullable but CreatedAt isn't?</h4><p>Every booking has a creation date. Only cancelled ones have a cancellation date. <code>DateTime?</code> makes this explicit — anyone reading it instantly knows "this might not exist". Self-documenting code.</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Domain.Entities;
+
+public class Booking
+{
+    public int Id { get; set; }
+    public string BookingReference { get; set; } = string.Empty;
+    public int DestinationId { get; set; }
+    public int CustomerId { get; set; }
+    public DateTime CheckIn { get; set; }
+    public DateTime CheckOut { get; set; }
+    public int NumberOfGuests { get; set; }
+    public decimal SubTotal { get; set; }
+    public decimal Discount { get; set; }
+    public decimal Tax { get; set; }
+    public decimal TotalCost { get; set; }
+    public BookingStatus Status { get; set; } = BookingStatus.Pending;
+    public DateTime CreatedAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
+
+    public int Nights => (CheckOut - CheckIn).Days;
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 2</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 2: Customer and Booking entities with all value types"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 3 -->
+<div class="module" data-track="core" data-module="3">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 3: Control Flow &amp; Guard Clauses</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 2</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 3</h4><p>Ensure Module 2 is committed. Stuck? Copy from <code>solutions/module-02/</code></p></div>
+
+    <p>Right now, anyone can set a Destination's price to -50 or star rating to 99. We need to <strong>validate and reject invalid data</strong>.</p>
+    <h3>Guard Clauses</h3>
+<pre><code>if (price &lt;= 0)
+    throw new ArgumentOutOfRangeException(nameof(price), "Price must be positive.");
+
+// .NET built-in helper:
+ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));</code></pre>
+    <div class="why-box"><h4>Why throw exceptions instead of silently accepting?</h4><p>Silent acceptance hides bugs until they cause problems elsewhere — maybe days later, maybe in production. Exceptions make problems loud and immediate. It's a smoke alarm vs hoping you smell the smoke. As testers, you know: the sooner you catch a defect, the cheaper it is to fix.</p></div>
+
+    <h3>Switch Expressions</h3>
+<pre><code>decimal discount = tier switch
+{
+    LoyaltyTier.Platinum => 0.15m,
+    LoyaltyTier.Gold     => 0.10m,
+    LoyaltyTier.Silver   => 0.05m,
+    _                    => 0m     // _ means "everything else"
+};</code></pre>
+
+    <div class="exercise">
+      <h4>Exercise 3.1 — Add Validation to Destination</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Destination.cs</div>
+      <p>Add a <code>Validate()</code> method that checks: Name not empty, Country not empty, PricePerNight > 0, MaxGuests between 1–20, StarRating between 1–5. Throw appropriate exceptions with helpful messages.</p>
+      <div class="tester-box"><h4>Tester's Insight</h4><p>Each guard clause = a test case. "MaxGuests 1–20" means testing: 0 (below), 1 (boundary), 10 (middle), 20 (boundary), 21 (above). That's <strong>boundary value analysis</strong> — you'll write these exact tests in Module 10!</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// Add inside the Destination class:
+
+public void Validate()
+{
+    ArgumentException.ThrowIfNullOrWhiteSpace(Name, nameof(Name));
+    ArgumentException.ThrowIfNullOrWhiteSpace(Country, nameof(Country));
+
+    if (PricePerNight &lt;= 0)
+        throw new ArgumentOutOfRangeException(
+            nameof(PricePerNight), "Price must be greater than zero.");
+
+    if (MaxGuests is &lt; 1 or > 20)
+        throw new ArgumentOutOfRangeException(
+            nameof(MaxGuests), "Max guests must be between 1 and 20.");
+
+    if (StarRating is &lt; 1 or > 5)
+        throw new ArgumentOutOfRangeException(
+            nameof(StarRating), "Star rating must be between 1 and 5.");
+}</code></pre>
+        <p><code>is &lt; 1 or > 20</code> is <strong>pattern matching</strong> — more readable than <code>&lt; 1 || > 20</code>.</p>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 3.2 — Add GetLoyaltyDiscount to Customer</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Customer.cs</div>
+      <p>Add a method returning the discount rate by tier using a switch expression: Platinum 15%, Gold 10%, Silver 5%, Bronze 0%.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>public decimal GetLoyaltyDiscount() => Tier switch
+{
+    LoyaltyTier.Platinum => 0.15m,
+    LoyaltyTier.Gold     => 0.10m,
+    LoyaltyTier.Silver   => 0.05m,
+    _                    => 0m
+};</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 3.3 — Add AddLoyaltyPoints to Customer</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Customer.cs</div>
+      <p>1 point per £10 spent. Auto-promote tier: 0–99 Bronze, 100–499 Silver, 500–999 Gold, 1000+ Platinum. If amount is &lt;= 0, do nothing.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>public void AddLoyaltyPoints(decimal amountSpent)
+{
+    if (amountSpent &lt;= 0) return;
+
+    int pointsEarned = (int)(amountSpent / 10m);
+    LoyaltyPoints += pointsEarned;
+
+    Tier = LoyaltyPoints switch
+    {
+        >= 1000 => LoyaltyTier.Platinum,
+        >= 500  => LoyaltyTier.Gold,
+        >= 100  => LoyaltyTier.Silver,
+        _       => LoyaltyTier.Bronze
+    };
+}</code></pre>
+        <p><strong>Why is this in the entity?</strong> The Customer <em>owns</em> its loyalty rules. No external code should decide when to promote — the entity protects its own business invariants. This is <strong>Domain-Driven Design</strong>.</p>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 3</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 3: Guard clauses, switch expressions, loyalty logic"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 4 -->
+<div class="module" data-track="core" data-module="4">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 4: Methods, Parameters &amp; Factory Methods</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 2</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 4</h4><p>Ensure Module 3 is committed. Stuck? Copy from <code>solutions/module-03/</code></p></div>
+
+    <p>Right now our entities have public setters — anyone can create a <code>Destination</code> with <code>new Destination()</code> and set properties to anything, bypassing validation. We need a controlled way to create valid objects.</p>
+
+    <h3>Factory Methods</h3>
+    <p>A <strong>factory method</strong> is a static method that creates and returns a new instance. It runs validation during creation, so you can never end up with an invalid object:</p>
+<pre><code>// Instead of: new Destination() { Name = "" } — no validation!
+// We use:     Destination.Create("Costa del Sol", "Spain", ...) — validated!</code></pre>
+
+    <div class="why-box"><h4>Why not just use constructors?</h4><p>Constructors can do validation too, but factory methods have advantages: (1) they can have descriptive names, (2) they can return null or throw without half-creating an object, (3) they can call private constructors keeping the "new" keyword hidden. This means external code <em>must</em> go through the factory, which <em>must</em> validate.</p></div>
+
+    <div class="exercise">
+      <h4>Exercise 4.1 — Convert Destination to Use a Factory Method</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Destination.cs</div>
+      <p>Refactor the Destination class:</p>
+      <ol>
+        <li>Make the constructor <code>private</code> (so only the factory can create instances)</li>
+        <li>Change all property setters to <code>private set</code></li>
+        <li>Move your validation from <code>Validate()</code> into a <code>public static Destination Create(...)</code> factory method</li>
+        <li>The factory should accept all required parameters, validate them, and return a new instance</li>
+        <li>Set <code>IsAvailable = true</code> and <code>CreatedAt = DateTime.UtcNow</code> automatically</li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Domain.Entities;
+
+public class Destination
+{
+    public int Id { get; private set; }
+    public string Name { get; private set; } = string.Empty;
+    public string Country { get; private set; } = string.Empty;
+    public string Description { get; private set; } = string.Empty;
+    public decimal PricePerNight { get; private set; }
+    public int MaxGuests { get; private set; }
+    public AccommodationType Type { get; private set; }
+    public int StarRating { get; private set; }
+    public bool IsAvailable { get; private set; }
+    public string ImageUrl { get; private set; } = string.Empty;
+    public DateTime CreatedAt { get; private set; }
+    public DateTime? UpdatedAt { get; private set; }
+
+    private Destination() { }  // Only the factory can create
+
+    public static Destination Create(
+        string name, string country, string description,
+        decimal pricePerNight, int maxGuests,
+        AccommodationType type, int starRating,
+        string imageUrl = "")
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        ArgumentException.ThrowIfNullOrWhiteSpace(country, nameof(country));
+
+        if (pricePerNight &lt;= 0)
+            throw new ArgumentOutOfRangeException(nameof(pricePerNight),
+                "Price must be greater than zero.");
+        if (maxGuests is &lt; 1 or > 20)
+            throw new ArgumentOutOfRangeException(nameof(maxGuests),
+                "Max guests must be between 1 and 20.");
+        if (starRating is &lt; 1 or > 5)
+            throw new ArgumentOutOfRangeException(nameof(starRating),
+                "Star rating must be between 1 and 5.");
+
+        return new Destination
+        {
+            Name = name.Trim(),
+            Country = country.Trim(),
+            Description = description?.Trim() ?? string.Empty,
+            PricePerNight = pricePerNight,
+            MaxGuests = maxGuests,
+            Type = type,
+            StarRating = starRating,
+            IsAvailable = true,
+            ImageUrl = imageUrl?.Trim() ?? string.Empty,
+            CreatedAt = DateTime.UtcNow
+        };
+    }
+}</code></pre>
+        <p>Now it's impossible to create a Destination with an empty name or a negative price. The factory method is the <strong>only door in</strong>, and it checks your ticket before letting you through.</p>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 4.2 — Add an Update Method to Destination</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Destination.cs</div>
+      <p>Add an <code>Update()</code> method with optional parameters (using <code>?</code> nullable params with default <code>null</code>). Only update properties that have non-null values passed in. Re-validate each one. Set <code>UpdatedAt = DateTime.UtcNow</code>.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>public void Update(
+    string? name = null, string? country = null,
+    string? description = null, decimal? pricePerNight = null,
+    int? maxGuests = null, int? starRating = null)
+{
+    if (name is not null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name, nameof(name));
+        Name = name.Trim();
+    }
+    if (country is not null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(country, nameof(country));
+        Country = country.Trim();
+    }
+    if (description is not null) Description = description.Trim();
+    if (pricePerNight.HasValue)
+    {
+        if (pricePerNight.Value &lt;= 0)
+            throw new ArgumentOutOfRangeException(nameof(pricePerNight));
+        PricePerNight = pricePerNight.Value;
+    }
+    if (maxGuests.HasValue)
+    {
+        if (maxGuests.Value is &lt; 1 or > 20)
+            throw new ArgumentOutOfRangeException(nameof(maxGuests));
+        MaxGuests = maxGuests.Value;
+    }
+    if (starRating.HasValue)
+    {
+        if (starRating.Value is &lt; 1 or > 5)
+            throw new ArgumentOutOfRangeException(nameof(starRating));
+        StarRating = starRating.Value;
+    }
+    UpdatedAt = DateTime.UtcNow;
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 4.3 — Convert Customer to Use a Factory Method</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Customer.cs</div>
+      <p>Apply the same pattern: private constructor, private setters, <code>public static Customer Create(firstName, lastName, email, phone)</code>. Validate that firstName, lastName, and email are not empty. Check email contains '@'. Normalise email to lowercase.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Domain.Entities;
+
+public class Customer
+{
+    public int Id { get; private set; }
+    public string FirstName { get; private set; } = string.Empty;
+    public string LastName { get; private set; } = string.Empty;
+    public string Email { get; private set; } = string.Empty;
+    public string Phone { get; private set; } = string.Empty;
+    public int LoyaltyPoints { get; private set; }
+    public LoyaltyTier Tier { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+
+    private Customer() { }
+
+    public static Customer Create(string firstName, string lastName,
+        string email, string phone = "")
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(firstName, nameof(firstName));
+        ArgumentException.ThrowIfNullOrWhiteSpace(lastName, nameof(lastName));
+        ArgumentException.ThrowIfNullOrWhiteSpace(email, nameof(email));
+
+        if (!email.Contains('@'))
+            throw new ArgumentException(
+                "Email must contain an '@' symbol.", nameof(email));
+
+        return new Customer
+        {
+            FirstName = firstName.Trim(),
+            LastName = lastName.Trim(),
+            Email = email.Trim().ToLowerInvariant(),
+            Phone = phone?.Trim() ?? string.Empty,
+            LoyaltyPoints = 0,
+            Tier = LoyaltyTier.Bronze,
+            CreatedAt = DateTime.UtcNow
+        };
+    }
+
+    public string FullName => $"{FirstName} {LastName}";
+
+    public void AddLoyaltyPoints(decimal amountSpent)
+    {
+        if (amountSpent &lt;= 0) return;
+        int pointsEarned = (int)(amountSpent / 10m);
+        LoyaltyPoints += pointsEarned;
+        Tier = LoyaltyPoints switch
+        {
+            >= 1000 => LoyaltyTier.Platinum,
+            >= 500  => LoyaltyTier.Gold,
+            >= 100  => LoyaltyTier.Silver,
+            _       => LoyaltyTier.Bronze
+        };
+    }
+
+    public decimal GetLoyaltyDiscount() => Tier switch
+    {
+        LoyaltyTier.Platinum => 0.15m,
+        LoyaltyTier.Gold     => 0.10m,
+        LoyaltyTier.Silver   => 0.05m,
+        _                    => 0m
+    };
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 4</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 4: Factory methods, private setters, encapsulated entities"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 5 -->
+<div class="module" data-track="core" data-module="5">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 5: OOP — Encapsulation &amp; the Booking Entity</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2.5 hours &bull; Week 3</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 5</h4><p>Ensure Module 4 is committed. Stuck? Copy from <code>solutions/module-04/</code></p></div>
+
+    <p>Our Destination and Customer entities are now well protected with factory methods and private setters. The Booking entity still has public setters — let's fix that and build it into the most important entity in our domain.</p>
+
+    <h3>Constants — No Magic Numbers</h3>
+    <p>When your code uses a number like <code>0.20m</code>, what does it mean? VAT? Discount? Commission? <strong>Named constants</strong> make the intent clear:</p>
+<pre><code>// Bad — what does 0.20 mean?
+decimal tax = total * 0.20m;
+
+// Good — the name explains it
+private const decimal VatRate = 0.20m;
+decimal tax = total * VatRate;</code></pre>
+
+    <div class="why-box"><h4>Why no magic numbers?</h4><p>If VAT changes to 25%, you update ONE constant instead of hunting through every file. Named constants also make code self-documenting — you don't need a comment to explain what <code>VatRate</code> means.</p></div>
+
+    <h3>State Machines</h3>
+    <p>A booking has a lifecycle: Pending → Confirmed → Completed. Or Pending → Cancelled. You can't complete a cancelled booking. This is a <strong>state machine</strong> — the entity controls which transitions are valid.</p>
+
+    <div class="exercise">
+      <h4>Exercise 5.1 — Build the Full Booking Entity</h4>
+      <div class="file-path">src/SunSeeker.Domain/Entities/Booking.cs</div>
+      <p>Rewrite the Booking entity with:</p>
+      <ol>
+        <li><strong>Constants</strong> for business rules: VatRate (0.20), LongStayDiscountRate (0.10), LongStayThresholdNights (7), CancellationDeadlineHours (48)</li>
+        <li><strong>Private constructor</strong> and <strong>private setters</strong></li>
+        <li><strong>Navigation properties</strong>: <code>Destination</code> and <code>Customer</code> objects</li>
+        <li>A <code>Create()</code> factory that: validates all inputs (check-in not in past, check-out after check-in, guests >= 1, guests &lt;= destination.MaxGuests, destination available), generates a booking reference, and calculates the total</li>
+        <li>A private <code>CalculateTotal(loyaltyDiscountRate)</code> method that computes SubTotal, applies the better of long-stay or loyalty discount, adds VAT</li>
+        <li>State transition methods: <code>Confirm()</code>, <code>Cancel()</code>, <code>Complete()</code> — each checks the current status is valid</li>
+      </ol>
+      <div class="tester-box"><h4>Tester's Insight</h4><p>State transitions are a classic test design technique. Draw the state diagram and test every valid AND invalid transition: Pending→Confirmed (valid), Pending→Cancelled (valid), Cancelled→Confirmed (invalid!). This is exactly what you'll do in Module 10.</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Enums;
+using SunSeeker.Domain.Exceptions;
+
+namespace SunSeeker.Domain.Entities;
+
+public class Booking
+{
+    private const decimal VatRate = 0.20m;
+    private const decimal LongStayDiscountRate = 0.10m;
+    private const int LongStayThresholdNights = 7;
+    private const int CancellationDeadlineHours = 48;
+
+    public int Id { get; private set; }
+    public string BookingReference { get; private set; } = string.Empty;
+    public int DestinationId { get; private set; }
+    public int CustomerId { get; private set; }
+    public DateTime CheckIn { get; private set; }
+    public DateTime CheckOut { get; private set; }
+    public int NumberOfGuests { get; private set; }
+    public decimal SubTotal { get; private set; }
+    public decimal Discount { get; private set; }
+    public decimal Tax { get; private set; }
+    public decimal TotalCost { get; private set; }
+    public BookingStatus Status { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+    public DateTime? CancelledAt { get; private set; }
+
+    public Destination Destination { get; private set; } = null!;
+    public Customer Customer { get; private set; } = null!;
+
+    private Booking() { }
+
+    public static Booking Create(
+        Destination destination, Customer customer,
+        DateTime checkIn, DateTime checkOut, int numberOfGuests)
+    {
+        ArgumentNullException.ThrowIfNull(destination);
+        ArgumentNullException.ThrowIfNull(customer);
+
+        if (checkIn.Date &lt; DateTime.UtcNow.Date)
+            throw new ArgumentException("Check-in cannot be in the past.");
+        if (checkOut &lt;= checkIn)
+            throw new ArgumentException("Check-out must be after check-in.");
+        if (numberOfGuests &lt; 1)
+            throw new ArgumentOutOfRangeException(nameof(numberOfGuests));
+        if (numberOfGuests > destination.MaxGuests)
+            throw new ArgumentOutOfRangeException(nameof(numberOfGuests),
+                $"Max {destination.MaxGuests} guests for {destination.Name}.");
+        if (!destination.IsAvailable)
+            throw new DestinationFullException(
+                destination.Name, checkIn, checkOut);
+
+        var booking = new Booking
+        {
+            BookingReference = GenerateReference(),
+            DestinationId = destination.Id,
+            CustomerId = customer.Id,
+            Destination = destination,
+            Customer = customer,
+            CheckIn = checkIn.Date,
+            CheckOut = checkOut.Date,
+            NumberOfGuests = numberOfGuests,
+            Status = BookingStatus.Pending,
+            CreatedAt = DateTime.UtcNow
+        };
+        booking.CalculateTotal(customer.GetLoyaltyDiscount());
+        return booking;
+    }
+
+    public void Confirm()
+    {
+        if (Status != BookingStatus.Pending)
+            throw new BookingException(
+                $"Cannot confirm a '{Status}' booking.", BookingReference);
+        Status = BookingStatus.Confirmed;
+    }
+
+    public void Cancel()
+    {
+        if (Status is BookingStatus.Cancelled or BookingStatus.Completed)
+            throw new BookingException(
+                $"Cannot cancel a '{Status}' booking.", BookingReference);
+        if (CheckIn &lt;= DateTime.UtcNow.AddHours(CancellationDeadlineHours))
+            throw new CancellationDeadlineException(BookingReference);
+        Status = BookingStatus.Cancelled;
+        CancelledAt = DateTime.UtcNow;
+    }
+
+    public void Complete()
+    {
+        if (Status != BookingStatus.Confirmed)
+            throw new BookingException(
+                $"Cannot complete a '{Status}' booking.", BookingReference);
+        Status = BookingStatus.Completed;
+    }
+
+    public int Nights => (CheckOut - CheckIn).Days;
+
+    private void CalculateTotal(decimal loyaltyDiscountRate)
+    {
+        SubTotal = Destination.PricePerNight * Nights * NumberOfGuests;
+        decimal discountRate = Nights >= LongStayThresholdNights
+            ? LongStayDiscountRate : 0m;
+        discountRate = Math.Max(discountRate, loyaltyDiscountRate);
+        Discount = SubTotal * discountRate;
+        decimal discountedTotal = SubTotal - Discount;
+        Tax = discountedTotal * VatRate;
+        TotalCost = discountedTotal + Tax;
+    }
+
+    private static string GenerateReference() =>
+        $"SS-{DateTime.UtcNow:yyyyMMdd}-{Random.Shared.Next(1000, 9999)}";
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 5.2 — Create Custom Exceptions</h4>
+      <div class="file-path">src/SunSeeker.Domain/Exceptions/BookingException.cs</div>
+      <p>The Booking entity throws custom exceptions. Create an <code>Exceptions</code> folder and add:</p>
+      <ol>
+        <li><code>BookingException</code> — base class with a <code>BookingReference</code> property</li>
+        <li><code>DestinationFullException</code> — when a destination is unavailable</li>
+        <li><code>CancellationDeadlineException</code> — when cancelling too close to check-in</li>
+        <li><code>NotFoundException</code> — generic "entity not found" (for later use)</li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>namespace SunSeeker.Domain.Exceptions;
+
+public class BookingException : Exception
+{
+    public string? BookingReference { get; }
+    public BookingException(string message) : base(message) { }
+    public BookingException(string message, string bookingReference)
+        : base(message) { BookingReference = bookingReference; }
+}
+
+public class DestinationFullException : BookingException
+{
+    public DestinationFullException(string name, DateTime checkIn, DateTime checkOut)
+        : base($"'{name}' has no availability from " +
+               $"{checkIn:dd MMM yyyy} to {checkOut:dd MMM yyyy}.") { }
+}
+
+public class CancellationDeadlineException : BookingException
+{
+    public CancellationDeadlineException(string bookingReference)
+        : base($"Booking {bookingReference} cannot be cancelled " +
+               "within 48 hours of check-in.", bookingReference) { }
+}
+
+public class NotFoundException : Exception
+{
+    public NotFoundException(string entityName, object id)
+        : base($"{entityName} with ID '{id}' was not found.") { }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 5</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 5: Full Booking entity with state machine, custom exceptions"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 6 -->
+<div class="module" data-track="core" data-module="6">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 6: Interfaces &amp; Dependency Inversion</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 3</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 6</h4><p>Ensure Module 5 is committed. Stuck? Copy from <code>solutions/module-05/</code></p></div>
+
+    <p>Our domain entities are solid. But how do we load and save them? We need <strong>repositories</strong> — but we don't want our Domain to know about databases. The solution: <strong>interfaces</strong>.</p>
+
+    <h3>What's an Interface?</h3>
+    <p>An interface is a contract — it says "I promise I can do these things" without saying how. Think of it like a restaurant menu: it lists what's available, but doesn't describe how the kitchen prepares each dish.</p>
+<pre><code>public interface IDestinationRepository
+{
+    Task&lt;Destination?&gt; GetByIdAsync(int id);
+    Task&lt;IReadOnlyList&lt;Destination&gt;&gt; GetAllAsync();
+    Task AddAsync(Destination destination);
+}</code></pre>
+
+    <div class="why-box"><h4>Why interfaces in the Domain layer?</h4><p>This is the <strong>"D" in SOLID</strong> — Dependency Inversion. The Domain defines <em>what</em> it needs (an interface). The Infrastructure provides <em>how</em> (an EF Core implementation). The Domain never references EF Core, SQL, or any database technology. This means you can swap databases without touching business logic — or use a fake implementation for testing.</p></div>
+
+    <h3>Async/Await</h3>
+    <p>Database operations take time. <code>async/await</code> lets your code wait without blocking:</p>
+<pre><code>// This doesn't freeze the app while waiting for the database
+var destination = await repository.GetByIdAsync(42);
+
+// CancellationToken lets the caller cancel a long-running operation
+Task&lt;Destination?&gt; GetByIdAsync(int id, CancellationToken ct = default);</code></pre>
+
+    <div class="exercise">
+      <h4>Exercise 6.1 — Create Repository Interfaces</h4>
+      <p>Create an <code>Interfaces</code> folder in the Domain project and add three interfaces:</p>
+      <div class="file-path">src/SunSeeker.Domain/Interfaces/IDestinationRepository.cs</div>
+      <p>Methods: GetByIdAsync, GetAllAsync, SearchAsync (with keyword, minPrice, maxPrice, type, minStarRating filters), AddAsync, UpdateAsync, ExistsAsync</p>
+      <div class="file-path">src/SunSeeker.Domain/Interfaces/ICustomerRepository.cs</div>
+      <p>Methods: GetByIdAsync, GetByEmailAsync, GetAllAsync, AddAsync, UpdateAsync</p>
+      <div class="file-path">src/SunSeeker.Domain/Interfaces/IBookingRepository.cs</div>
+      <p>Methods: GetByIdAsync, GetByReferenceAsync, GetByCustomerIdAsync, GetAllAsync, AddAsync, UpdateAsync</p>
+      <p>All methods should be <code>async</code> (return <code>Task</code>) and accept an optional <code>CancellationToken</code>.</p>
+
+      <div class="tester-box"><h4>Tester's Insight</h4><p>Because these are interfaces, you can create a fake implementation for tests that returns whatever data you need — no database required! This is the foundation of <strong>mocking</strong> which we'll use heavily in Module 11.</p></div>
+
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// IDestinationRepository.cs
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Domain.Interfaces;
+
+public interface IDestinationRepository
+{
+    Task&lt;Destination?&gt; GetByIdAsync(int id, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Destination&gt;&gt; GetAllAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Destination&gt;&gt; SearchAsync(
+        string? keyword = null, decimal? minPrice = null,
+        decimal? maxPrice = null, AccommodationType? type = null,
+        int? minStarRating = null, CancellationToken ct = default);
+    Task AddAsync(Destination destination, CancellationToken ct = default);
+    Task UpdateAsync(Destination destination, CancellationToken ct = default);
+    Task&lt;bool&gt; ExistsAsync(int id, CancellationToken ct = default);
+}
+
+// ICustomerRepository.cs
+using SunSeeker.Domain.Entities;
+
+namespace SunSeeker.Domain.Interfaces;
+
+public interface ICustomerRepository
+{
+    Task&lt;Customer?&gt; GetByIdAsync(int id, CancellationToken ct = default);
+    Task&lt;Customer?&gt; GetByEmailAsync(string email, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Customer&gt;&gt; GetAllAsync(CancellationToken ct = default);
+    Task AddAsync(Customer customer, CancellationToken ct = default);
+    Task UpdateAsync(Customer customer, CancellationToken ct = default);
+}
+
+// IBookingRepository.cs
+using SunSeeker.Domain.Entities;
+
+namespace SunSeeker.Domain.Interfaces;
+
+public interface IBookingRepository
+{
+    Task&lt;Booking?&gt; GetByIdAsync(int id, CancellationToken ct = default);
+    Task&lt;Booking?&gt; GetByReferenceAsync(string reference, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Booking&gt;&gt; GetByCustomerIdAsync(int customerId, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;Booking&gt;&gt; GetAllAsync(CancellationToken ct = default);
+    Task AddAsync(Booking booking, CancellationToken ct = default);
+    Task UpdateAsync(Booking booking, CancellationToken ct = default);
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 6.2 — Build It and Check</h4>
+      <p>Run <code>dotnet build</code>. The Domain project should compile with zero errors. It has zero external dependencies — no NuGet packages, no references to other projects. This is the purest layer of your architecture.</p>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 6</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 6: Repository interfaces with async patterns"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 7 -->
+<div class="module" data-track="core" data-module="7">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 7: Collections, Generics &amp; DTOs</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2.5 hours &bull; Week 4</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 7</h4><p>Ensure Module 6 is committed. Stuck? Copy from <code>solutions/module-06/</code></p></div>
+
+    <p>We've built the Domain layer — entities, enums, exceptions, interfaces. Now we move to the <strong>Application layer</strong>, which orchestrates use cases. It receives requests as <strong>DTOs</strong> (Data Transfer Objects), calls domain methods, and returns response DTOs.</p>
+
+    <h3>Records — Immutable DTOs</h3>
+    <p>C# <code>record</code> types are perfect for DTOs — they're immutable (can't be changed after creation) and give you equality comparison and nice <code>ToString()</code> for free:</p>
+<pre><code>public record DestinationResponse(
+    int Id, string Name, string Country,
+    decimal PricePerNight, string Type, int StarRating);</code></pre>
+
+    <div class="why-box"><h4>Why records for DTOs?</h4><p>DTOs are just data — they carry information between layers but have no behaviour. Records are designed exactly for this: they're concise, immutable, and structurally comparable. One line instead of 30 lines of boilerplate.</p></div>
+
+    <h3>DataAnnotations — Declarative Validation</h3>
+    <p>For incoming request DTOs, we use attributes to declare validation rules. .NET 10's Minimal APIs validate these automatically:</p>
+<pre><code>public record CreateDestinationRequest(
+    [Required][StringLength(100)] string Name,
+    [Required] string Country,
+    [Range(0.01, 10000)] decimal PricePerNight);</code></pre>
+
+    <div class="exercise">
+      <h4>Exercise 7.1 — Create DTOs in the Application Layer</h4>
+      <p>Delete <code>Class1.cs</code> from the Application project. Create a <code>DTOs</code> folder.</p>
+      <div class="file-path">src/SunSeeker.Application/DTOs/DestinationDtos.cs</div>
+      <p>Create these records: <code>CreateDestinationRequest</code> (with DataAnnotations), <code>UpdateDestinationRequest</code> (all fields nullable), <code>DestinationResponse</code>, <code>DestinationSummaryResponse</code>, <code>DestinationSearchRequest</code>.</p>
+      <div class="file-path">src/SunSeeker.Application/DTOs/BookingDtos.cs</div>
+      <p>Create: <code>CreateBookingRequest</code>, <code>BookingResponse</code>, <code>BookingSummaryResponse</code>.</p>
+      <div class="file-path">src/SunSeeker.Application/DTOs/CustomerDtos.cs</div>
+      <p>Create: <code>CreateCustomerRequest</code>, <code>CustomerResponse</code>.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// DestinationDtos.cs
+using System.ComponentModel.DataAnnotations;
+using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Application.DTOs;
+
+public record CreateDestinationRequest(
+    [Required][StringLength(100)] string Name,
+    [Required][StringLength(60)] string Country,
+    string Description,
+    [Range(0.01, 10000)] decimal PricePerNight,
+    [Range(1, 20)] int MaxGuests,
+    AccommodationType Type,
+    [Range(1, 5)] int StarRating,
+    string ImageUrl = "");
+
+public record UpdateDestinationRequest(
+    string? Name = null, string? Country = null,
+    string? Description = null, decimal? PricePerNight = null,
+    int? MaxGuests = null, int? StarRating = null);
+
+public record DestinationResponse(
+    int Id, string Name, string Country, string Description,
+    decimal PricePerNight, int MaxGuests, string Type,
+    int StarRating, bool IsAvailable, string ImageUrl);
+
+public record DestinationSummaryResponse(
+    int Id, string Name, string Country,
+    decimal PricePerNight, string Type,
+    int StarRating, bool IsAvailable);
+
+public class DestinationSearchRequest
+{
+    public string? Keyword { get; set; }
+    public decimal? MinPrice { get; set; }
+    public decimal? MaxPrice { get; set; }
+    public AccommodationType? Type { get; set; }
+    public int? MinStarRating { get; set; }
+}
+
+// BookingDtos.cs
+using System.ComponentModel.DataAnnotations;
+
+namespace SunSeeker.Application.DTOs;
+
+public record CreateBookingRequest(
+    [Required] int DestinationId,
+    [Required] int CustomerId,
+    [Required] DateTime CheckIn,
+    [Required] DateTime CheckOut,
+    [Range(1, 20)] int NumberOfGuests);
+
+public record BookingResponse(
+    int Id, string BookingReference, int DestinationId,
+    string DestinationName, int CustomerId, string CustomerName,
+    DateTime CheckIn, DateTime CheckOut, int NumberOfGuests,
+    int Nights, decimal SubTotal, decimal Discount,
+    decimal Tax, decimal TotalCost, string Status);
+
+public record BookingSummaryResponse(
+    int Id, string BookingReference,
+    string DestinationName, DateTime CheckIn,
+    DateTime CheckOut, decimal TotalCost, string Status);
+
+// CustomerDtos.cs
+using System.ComponentModel.DataAnnotations;
+
+namespace SunSeeker.Application.DTOs;
+
+public record CreateCustomerRequest(
+    [Required][StringLength(50)] string FirstName,
+    [Required][StringLength(50)] string LastName,
+    [Required][EmailAddress] string Email,
+    string Phone = "");
+
+public record CustomerResponse(
+    int Id, string FirstName, string LastName, string FullName,
+    string Email, string Phone, int LoyaltyPoints,
+    string Tier);</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 7.2 — Create Service Interfaces</h4>
+      <p>Create an <code>Interfaces</code> folder in the Application project.</p>
+      <div class="file-path">src/SunSeeker.Application/Interfaces/IDestinationService.cs</div>
+      <div class="file-path">src/SunSeeker.Application/Interfaces/IBookingService.cs</div>
+      <div class="file-path">src/SunSeeker.Application/Interfaces/ICustomerService.cs</div>
+      <p>Each defines the use cases for that area. These are what the API layer will call.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// IDestinationService.cs
+using SunSeeker.Application.DTOs;
+
+namespace SunSeeker.Application.Interfaces;
+
+public interface IDestinationService
+{
+    Task&lt;DestinationResponse?&gt; GetByIdAsync(int id, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;DestinationSummaryResponse&gt;&gt; GetAllAsync(CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;DestinationSummaryResponse&gt;&gt; SearchAsync(DestinationSearchRequest request, CancellationToken ct = default);
+    Task&lt;DestinationResponse&gt; CreateAsync(CreateDestinationRequest request, CancellationToken ct = default);
+    Task&lt;DestinationResponse&gt; UpdateAsync(int id, UpdateDestinationRequest request, CancellationToken ct = default);
+}
+
+// IBookingService.cs
+using SunSeeker.Application.DTOs;
+
+namespace SunSeeker.Application.Interfaces;
+
+public interface IBookingService
+{
+    Task&lt;BookingResponse?&gt; GetByIdAsync(int id, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;BookingSummaryResponse&gt;&gt; GetAllAsync(CancellationToken ct = default);
+    Task&lt;BookingResponse&gt; CreateAsync(CreateBookingRequest request, CancellationToken ct = default);
+    Task&lt;BookingResponse&gt; ConfirmAsync(int id, CancellationToken ct = default);
+    Task&lt;BookingResponse&gt; CancelAsync(int id, CancellationToken ct = default);
+}
+
+// ICustomerService.cs
+using SunSeeker.Application.DTOs;
+
+namespace SunSeeker.Application.Interfaces;
+
+public interface ICustomerService
+{
+    Task&lt;CustomerResponse?&gt; GetByIdAsync(int id, CancellationToken ct = default);
+    Task&lt;IReadOnlyList&lt;CustomerResponse&gt;&gt; GetAllAsync(CancellationToken ct = default);
+    Task&lt;CustomerResponse&gt; CreateAsync(CreateCustomerRequest request, CancellationToken ct = default);
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 7</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 7: DTOs with records, service interfaces in Application layer"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 8 -->
+<div class="module" data-track="core" data-module="8">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 8: LINQ &amp; Application Services</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2.5 hours &bull; Week 4</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 8</h4><p>Ensure Module 7 is committed. Stuck? Copy from <code>solutions/module-07/</code></p></div>
+
+    <p>LINQ (Language Integrated Query) lets you query and transform collections with expressive, readable code. Instead of writing manual loops, you describe <em>what</em> you want:</p>
+<pre><code>// Without LINQ — manual loop
+var affordable = new List&lt;Destination&gt;();
+foreach (var d in destinations)
+    if (d.PricePerNight &lt; 100m)
+        affordable.Add(d);
+
+// With LINQ — describe intent
+var affordable = destinations.Where(d => d.PricePerNight &lt; 100m).ToList();</code></pre>
+
+    <div class="why-box"><h4>Why LINQ?</h4><p>LINQ code is shorter, clearer, and less error-prone. When it gets translated to database queries via EF Core, the database does the filtering — not your application. Your service layer will use LINQ heavily through repository methods and mapping logic.</p></div>
+
+    <h3>Common LINQ Methods</h3>
+<pre><code>.Where(d => condition)           // Filter
+.Select(d => new { d.Name })     // Transform/project
+.OrderBy(d => d.Price)           // Sort ascending
+.OrderByDescending(d => d.Price) // Sort descending
+.FirstOrDefault()                // First match or null
+.Any(d => condition)             // Does any match?
+.Count()                         // How many?</code></pre>
+
+    <div class="exercise">
+      <h4>Exercise 8.1 — Implement the DestinationService</h4>
+      <div class="file-path">src/SunSeeker.Application/Services/DestinationService.cs</div>
+      <p>Create a <code>Services</code> folder. Implement <code>IDestinationService</code> with:</p>
+      <ol>
+        <li>Constructor injection of <code>IDestinationRepository</code></li>
+        <li>Each method: load data via repository → call domain method → map to DTO → return</li>
+        <li>Private mapping methods: <code>MapToResponse(Destination)</code> and <code>MapToSummary(Destination)</code> using LINQ's <code>.Select()</code> for lists</li>
+      </ol>
+      <div class="why-box"><h4>Why are services "thin"?</h4><p>Services orchestrate — they don't contain business logic. The entities do the real work. This keeps logic in one place (the domain) rather than scattered across services.</p></div>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Interfaces;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Exceptions;
+using SunSeeker.Domain.Interfaces;
+
+namespace SunSeeker.Application.Services;
+
+public class DestinationService : IDestinationService
+{
+    private readonly IDestinationRepository _repository;
+
+    public DestinationService(IDestinationRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task&lt;DestinationResponse?&gt; GetByIdAsync(int id, CancellationToken ct = default)
+    {
+        var destination = await _repository.GetByIdAsync(id, ct);
+        return destination is null ? null : MapToResponse(destination);
+    }
+
+    public async Task&lt;IReadOnlyList&lt;DestinationSummaryResponse&gt;&gt; GetAllAsync(CancellationToken ct = default)
+    {
+        var destinations = await _repository.GetAllAsync(ct);
+        return destinations.Select(MapToSummary).ToList();
+    }
+
+    public async Task&lt;IReadOnlyList&lt;DestinationSummaryResponse&gt;&gt; SearchAsync(
+        DestinationSearchRequest request, CancellationToken ct = default)
+    {
+        var destinations = await _repository.SearchAsync(
+            request.Keyword, request.MinPrice, request.MaxPrice,
+            request.Type, request.MinStarRating, ct);
+        return destinations.Select(MapToSummary).ToList();
+    }
+
+    public async Task&lt;DestinationResponse&gt; CreateAsync(
+        CreateDestinationRequest request, CancellationToken ct = default)
+    {
+        var destination = Destination.Create(
+            request.Name, request.Country, request.Description,
+            request.PricePerNight, request.MaxGuests,
+            request.Type, request.StarRating, request.ImageUrl);
+        await _repository.AddAsync(destination, ct);
+        return MapToResponse(destination);
+    }
+
+    public async Task&lt;DestinationResponse&gt; UpdateAsync(
+        int id, UpdateDestinationRequest request, CancellationToken ct = default)
+    {
+        var destination = await _repository.GetByIdAsync(id, ct)
+            ?? throw new NotFoundException(nameof(Destination), id);
+        destination.Update(request.Name, request.Country,
+            request.Description, request.PricePerNight,
+            request.MaxGuests, request.StarRating);
+        await _repository.UpdateAsync(destination, ct);
+        return MapToResponse(destination);
+    }
+
+    private static DestinationResponse MapToResponse(Destination d) => new(
+        d.Id, d.Name, d.Country, d.Description,
+        d.PricePerNight, d.MaxGuests, d.Type.ToString(),
+        d.StarRating, d.IsAvailable, d.ImageUrl);
+
+    private static DestinationSummaryResponse MapToSummary(Destination d) => new(
+        d.Id, d.Name, d.Country, d.PricePerNight,
+        d.Type.ToString(), d.StarRating, d.IsAvailable);
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 8.2 — Implement BookingService and CustomerService</h4>
+      <div class="file-path">src/SunSeeker.Application/Services/BookingService.cs</div>
+      <div class="file-path">src/SunSeeker.Application/Services/CustomerService.cs</div>
+      <p>Follow the same pattern. BookingService needs all three repositories (destination, customer, booking). CustomerService should check for duplicate emails before creating.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// BookingService.cs
+using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Interfaces;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Exceptions;
+using SunSeeker.Domain.Interfaces;
+
+namespace SunSeeker.Application.Services;
+
+public class BookingService : IBookingService
+{
+    private readonly IBookingRepository _bookingRepo;
+    private readonly IDestinationRepository _destinationRepo;
+    private readonly ICustomerRepository _customerRepo;
+
+    public BookingService(IBookingRepository bookingRepo,
+        IDestinationRepository destinationRepo,
+        ICustomerRepository customerRepo)
+    {
+        _bookingRepo = bookingRepo;
+        _destinationRepo = destinationRepo;
+        _customerRepo = customerRepo;
+    }
+
+    public async Task&lt;BookingResponse?&gt; GetByIdAsync(int id, CancellationToken ct = default)
+    {
+        var booking = await _bookingRepo.GetByIdAsync(id, ct);
+        return booking is null ? null : MapToResponse(booking);
+    }
+
+    public async Task&lt;IReadOnlyList&lt;BookingSummaryResponse&gt;&gt; GetAllAsync(CancellationToken ct = default)
+    {
+        var bookings = await _bookingRepo.GetAllAsync(ct);
+        return bookings.Select(MapToSummary).ToList();
+    }
+
+    public async Task&lt;BookingResponse&gt; CreateAsync(CreateBookingRequest request, CancellationToken ct = default)
+    {
+        var destination = await _destinationRepo.GetByIdAsync(request.DestinationId, ct)
+            ?? throw new NotFoundException("Destination", request.DestinationId);
+        var customer = await _customerRepo.GetByIdAsync(request.CustomerId, ct)
+            ?? throw new NotFoundException("Customer", request.CustomerId);
+
+        var booking = Booking.Create(destination, customer,
+            request.CheckIn, request.CheckOut, request.NumberOfGuests);
+        await _bookingRepo.AddAsync(booking, ct);
+
+        customer.AddLoyaltyPoints(booking.TotalCost);
+        await _customerRepo.UpdateAsync(customer, ct);
+
+        return MapToResponse(booking);
+    }
+
+    public async Task&lt;BookingResponse&gt; ConfirmAsync(int id, CancellationToken ct = default)
+    {
+        var booking = await _bookingRepo.GetByIdAsync(id, ct)
+            ?? throw new NotFoundException("Booking", id);
+        booking.Confirm();
+        await _bookingRepo.UpdateAsync(booking, ct);
+        return MapToResponse(booking);
+    }
+
+    public async Task&lt;BookingResponse&gt; CancelAsync(int id, CancellationToken ct = default)
+    {
+        var booking = await _bookingRepo.GetByIdAsync(id, ct)
+            ?? throw new NotFoundException("Booking", id);
+        booking.Cancel();
+        await _bookingRepo.UpdateAsync(booking, ct);
+        return MapToResponse(booking);
+    }
+
+    private static BookingResponse MapToResponse(Booking b) => new(
+        b.Id, b.BookingReference, b.DestinationId,
+        b.Destination.Name, b.CustomerId, b.Customer.FullName,
+        b.CheckIn, b.CheckOut, b.NumberOfGuests, b.Nights,
+        b.SubTotal, b.Discount, b.Tax, b.TotalCost,
+        b.Status.ToString());
+
+    private static BookingSummaryResponse MapToSummary(Booking b) => new(
+        b.Id, b.BookingReference, b.Destination.Name,
+        b.CheckIn, b.CheckOut, b.TotalCost, b.Status.ToString());
+}
+
+// CustomerService.cs
+using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Interfaces;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Exceptions;
+using SunSeeker.Domain.Interfaces;
+
+namespace SunSeeker.Application.Services;
+
+public class CustomerService : ICustomerService
+{
+    private readonly ICustomerRepository _repository;
+
+    public CustomerService(ICustomerRepository repository)
+    {
+        _repository = repository;
+    }
+
+    public async Task&lt;CustomerResponse?&gt; GetByIdAsync(int id, CancellationToken ct = default)
+    {
+        var customer = await _repository.GetByIdAsync(id, ct);
+        return customer is null ? null : MapToResponse(customer);
+    }
+
+    public async Task&lt;IReadOnlyList&lt;CustomerResponse&gt;&gt; GetAllAsync(CancellationToken ct = default)
+    {
+        var customers = await _repository.GetAllAsync(ct);
+        return customers.Select(MapToResponse).ToList();
+    }
+
+    public async Task&lt;CustomerResponse&gt; CreateAsync(CreateCustomerRequest request, CancellationToken ct = default)
+    {
+        var existing = await _repository.GetByEmailAsync(request.Email, ct);
+        if (existing is not null)
+            throw new ArgumentException($"Email '{request.Email}' is already registered.");
+
+        var customer = Customer.Create(request.FirstName, request.LastName,
+            request.Email, request.Phone);
+        await _repository.AddAsync(customer, ct);
+        return MapToResponse(customer);
+    }
+
+    private static CustomerResponse MapToResponse(Customer c) => new(
+        c.Id, c.FirstName, c.LastName, c.FullName,
+        c.Email, c.Phone, c.LoyaltyPoints, c.Tier.ToString());
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 8</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 8: Application services with LINQ mapping, complete Application layer"</code>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PART 2 ===== -->
+<div class="part-divider" data-track="shared"><h2>Part 2 — Professional Practices</h2><p>Weeks 5–7: Unit testing, TDD, mocking, and SOLID principles.</p></div>
+
+<!-- MODULE 9 -->
+<div class="module" data-track="core" data-module="9">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 9: Error Handling &amp; Middleware</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 5</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 9</h4><p>Ensure Module 8 is committed. Stuck? Copy from <code>solutions/module-08/</code></p></div>
+
+    <p>When something goes wrong in a web API, we can't just crash — we need to return meaningful HTTP status codes and error messages. A <strong>global exception handler</strong> catches all unhandled exceptions and converts them to proper API responses.</p>
+
+    <h3>Exception → HTTP Status Mapping</h3>
+<pre><code>NotFoundException         → 404 Not Found
+ArgumentException         → 400 Bad Request
+BookingException          → 422 Unprocessable Entity
+Everything else           → 500 Internal Server Error</code></pre>
+
+    <div class="why-box"><h4>Why global exception handling?</h4><p>Without it, every endpoint would need try/catch blocks — that's repetitive and easy to forget. A single middleware handles everything consistently. It also prevents stack traces from leaking to clients (a security risk).</p></div>
+
+    <div class="exercise">
+      <h4>Exercise 9.1 — Create the ExceptionHandlingMiddleware</h4>
+      <div class="file-path">src/SunSeeker.Api/Middleware/ExceptionHandlingMiddleware.cs</div>
+      <p>Create a middleware class that wraps every request in a try/catch. Map different exception types to appropriate HTTP status codes. Return JSON error responses.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using System.Net;
+using System.Text.Json;
+using SunSeeker.Domain.Exceptions;
+
+namespace SunSeeker.Api.Middleware;
+
+public class ExceptionHandlingMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly ILogger&lt;ExceptionHandlingMiddleware&gt; _logger;
+
+    public ExceptionHandlingMiddleware(RequestDelegate next,
+        ILogger&lt;ExceptionHandlingMiddleware&gt; logger)
+    {
+        _next = next;
+        _logger = logger;
+    }
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Unhandled exception: {Message}", ex.Message);
+            await HandleExceptionAsync(context, ex);
+        }
+    }
+
+    private static async Task HandleExceptionAsync(HttpContext context, Exception ex)
+    {
+        var (statusCode, message) = ex switch
+        {
+            NotFoundException nf => (HttpStatusCode.NotFound, nf.Message),
+            ArgumentException ae => (HttpStatusCode.BadRequest, ae.Message),
+            BookingException be  => (HttpStatusCode.UnprocessableEntity, be.Message),
+            _ => (HttpStatusCode.InternalServerError, "An unexpected error occurred.")
+        };
+
+        context.Response.ContentType = "application/json";
+        context.Response.StatusCode = (int)statusCode;
+
+        var response = JsonSerializer.Serialize(new { error = message });
+        await context.Response.WriteAsync(response);
+    }
+}</code></pre>
+        <p>The <code>switch expression</code> maps each exception type to a status code — clean and easy to extend.</p>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 9</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 9: Global exception handling middleware"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 10 -->
+<div class="module" data-track="core" data-module="10">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 10: Unit Testing with xUnit</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 3 hours &bull; Week 5</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 10</h4><p>Ensure Module 9 is committed. Stuck? Copy from <code>solutions/module-09/</code></p></div>
+
+    <p>As testers, this is where your existing skills shine! You already know about boundary values, equivalence partitioning, and expected vs actual results. Unit testing is exactly that — but automated and repeatable.</p>
+
+    <h3>xUnit Basics</h3>
+<pre><code>[Fact]  // A single test case
+public void Create_WithValidData_ReturnsDestination()
+{
+    // Arrange — set up the test data
+    // Act — call the method being tested
+    // Assert — verify the result
+}
+
+[Theory]  // Multiple test cases with different data
+[InlineData(0)]
+[InlineData(-1)]
+[InlineData(21)]
+public void Create_WithInvalidMaxGuests_Throws(int maxGuests)
+{
+    // Each value in InlineData runs this test separately
+}</code></pre>
+
+    <div class="tester-box"><h4>Tester's Insight</h4><p><code>[Fact]</code> = a single test case. <code>[Theory] + [InlineData]</code> = parameterised tests (like a test data table). You already design these in your head when exploratory testing — now you're just writing them down in code so they run automatically.</p></div>
+
+    <div class="exercise">
+      <h4>Exercise 10.1 — Test the Destination Entity</h4>
+      <div class="file-path">tests/SunSeeker.Tests/Unit/Validators/DomainEntityTests.cs</div>
+      <p>Delete the auto-generated test file. Create a <code>Unit/Validators</code> folder. Write tests for <code>Destination.Create()</code>:</p>
+      <ol>
+        <li>Valid data returns a destination with correct properties</li>
+        <li>Empty name throws <code>ArgumentException</code></li>
+        <li>Price of 0 throws <code>ArgumentOutOfRangeException</code></li>
+        <li>Use <code>[Theory]</code> with <code>[InlineData]</code> for boundary values of MaxGuests (0, 1, 20, 21)</li>
+        <li>Use <code>[Theory]</code> for StarRating boundaries (0, 1, 5, 6)</li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Tests.Unit.Validators;
+
+public class DomainEntityTests
+{
+    [Fact]
+    public void Destination_Create_ValidData_ReturnsDestination()
+    {
+        var dest = Destination.Create("Beach Resort", "Spain",
+            "Lovely place", 150m, 4, AccommodationType.Resort, 5);
+
+        Assert.Equal("Beach Resort", dest.Name);
+        Assert.Equal("Spain", dest.Country);
+        Assert.Equal(150m, dest.PricePerNight);
+        Assert.True(dest.IsAvailable);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void Destination_Create_EmptyName_Throws(string? name)
+    {
+        Assert.Throws&lt;ArgumentException&gt;(() =>
+            Destination.Create(name!, "Spain", "Desc", 100m, 4,
+                AccommodationType.Hotel, 3));
+    }
+
+    [Fact]
+    public void Destination_Create_ZeroPrice_Throws()
+    {
+        Assert.Throws&lt;ArgumentOutOfRangeException&gt;(() =>
+            Destination.Create("Test", "UK", "Desc", 0m, 4,
+                AccommodationType.Hotel, 3));
+    }
+
+    [Theory]
+    [InlineData(0, true)]   // Below minimum — should throw
+    [InlineData(1, false)]  // Boundary valid
+    [InlineData(20, false)] // Boundary valid
+    [InlineData(21, true)]  // Above maximum — should throw
+    public void Destination_Create_MaxGuests_BoundaryValues(
+        int maxGuests, bool shouldThrow)
+    {
+        if (shouldThrow)
+            Assert.Throws&lt;ArgumentOutOfRangeException&gt;(() =>
+                Destination.Create("Test", "UK", "Desc", 100m,
+                    maxGuests, AccommodationType.Hotel, 3));
+        else
+        {
+            var dest = Destination.Create("Test", "UK", "Desc", 100m,
+                maxGuests, AccommodationType.Hotel, 3);
+            Assert.Equal(maxGuests, dest.MaxGuests);
+        }
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, false)]
+    [InlineData(5, false)]
+    [InlineData(6, true)]
+    public void Destination_Create_StarRating_BoundaryValues(
+        int stars, bool shouldThrow)
+    {
+        if (shouldThrow)
+            Assert.Throws&lt;ArgumentOutOfRangeException&gt;(() =>
+                Destination.Create("Test", "UK", "Desc", 100m, 4,
+                    AccommodationType.Hotel, stars));
+        else
+        {
+            var dest = Destination.Create("Test", "UK", "Desc", 100m, 4,
+                AccommodationType.Hotel, stars);
+            Assert.Equal(stars, dest.StarRating);
+        }
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 10.2 — Test the Customer Loyalty System</h4>
+      <p>Add tests to the same file (or a new one) for the Customer entity:</p>
+      <ol>
+        <li>New customer starts at Bronze with 0 points</li>
+        <li>Spending £1000 gives 100 points → Silver</li>
+        <li>Spending £5000 gives 500 points → Gold</li>
+        <li>GetLoyaltyDiscount returns correct rates for each tier</li>
+        <li>Invalid email (no @) throws</li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// Add to DomainEntityTests class:
+
+[Fact]
+public void Customer_Create_StartsAtBronzeWithZeroPoints()
+{
+    var customer = Customer.Create("Jane", "Doe", "jane@test.com");
+    Assert.Equal(LoyaltyTier.Bronze, customer.Tier);
+    Assert.Equal(0, customer.LoyaltyPoints);
+}
+
+[Theory]
+[InlineData(1000, LoyaltyTier.Silver)]   // 100 points
+[InlineData(5000, LoyaltyTier.Gold)]     // 500 points
+[InlineData(10000, LoyaltyTier.Platinum)] // 1000 points
+public void Customer_AddLoyaltyPoints_PromotesTier(
+    decimal spent, LoyaltyTier expectedTier)
+{
+    var customer = Customer.Create("Jane", "Doe", "jane@test.com");
+    customer.AddLoyaltyPoints(spent);
+    Assert.Equal(expectedTier, customer.Tier);
+}
+
+[Theory]
+[InlineData(LoyaltyTier.Bronze, 0)]
+[InlineData(LoyaltyTier.Silver, 0.05)]
+[InlineData(LoyaltyTier.Gold, 0.10)]
+[InlineData(LoyaltyTier.Platinum, 0.15)]
+public void Customer_GetLoyaltyDiscount_ReturnsCorrectRate(
+    LoyaltyTier tier, decimal expectedRate)
+{
+    var customer = Customer.Create("Jane", "Doe", "jane@test.com");
+    // Promote to the target tier
+    decimal spendNeeded = tier switch
+    {
+        LoyaltyTier.Platinum => 10000m,
+        LoyaltyTier.Gold => 5000m,
+        LoyaltyTier.Silver => 1000m,
+        _ => 0m
+    };
+    if (spendNeeded > 0) customer.AddLoyaltyPoints(spendNeeded);
+    Assert.Equal(expectedRate, customer.GetLoyaltyDiscount());
+}
+
+[Fact]
+public void Customer_Create_InvalidEmail_Throws()
+{
+    Assert.Throws&lt;ArgumentException&gt;(() =>
+        Customer.Create("Jane", "Doe", "notanemail"));
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 10.3 — Run Your Tests</h4>
+<pre><code>cd C:\Dev\SunSeekerHolidays
+dotnet test</code></pre>
+      <p>All tests should pass. If any fail, read the error message — it tells you exactly what was expected vs what actually happened.</p>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 10</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 10: Unit tests for domain entities with boundary value analysis"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 11 -->
+<div class="module" data-track="core" data-module="11">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 11: TDD &amp; Mocking with Moq</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 3 hours &bull; Week 6</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 11</h4><p>Ensure Module 10 is committed. Stuck? Copy from <code>solutions/module-10/</code></p></div>
+
+    <p>In Module 10, you tested domain entities directly. But how do you test services that depend on repositories (which depend on a database)? You use <strong>mocks</strong> — fake implementations that return whatever data you need.</p>
+
+    <h3>TDD: Red-Green-Refactor</h3>
+    <ol>
+      <li><strong>Red</strong> — Write a failing test first (it describes what the code SHOULD do)</li>
+      <li><strong>Green</strong> — Write just enough code to make the test pass</li>
+      <li><strong>Refactor</strong> — Clean up the code while keeping tests green</li>
+    </ol>
+
+    <div class="why-box"><h4>Why write the test first?</h4><p>It forces you to think about <em>what</em> the code should do before thinking about <em>how</em>. As testers, you already think like this — "what should happen when I click this button?" becomes "what should happen when I call this method?" The test is your specification.</p></div>
+
+    <h3>Mocking with Moq</h3>
+    <p>First, add the Moq NuGet package to your test project:</p>
+<pre><code>cd tests/SunSeeker.Tests
+dotnet add package Moq</code></pre>
+    <p>Then create fake repository behaviour:</p>
+<pre><code>var mockRepo = new Mock&lt;IDestinationRepository&gt;();
+mockRepo.Setup(r => r.GetByIdAsync(1, It.IsAny&lt;CancellationToken&gt;()))
+    .ReturnsAsync(fakeDestination);
+
+var service = new DestinationService(mockRepo.Object);</code></pre>
+
+    <div class="exercise">
+      <h4>Exercise 11.1 — Test the DestinationService with Mocks</h4>
+      <div class="file-path">tests/SunSeeker.Tests/Unit/Services/DestinationServiceTests.cs</div>
+      <p>Create a <code>Unit/Services</code> folder. Write tests for the DestinationService:</p>
+      <ol>
+        <li><code>GetByIdAsync</code> with a valid ID returns mapped DTO</li>
+        <li><code>GetByIdAsync</code> with invalid ID returns null</li>
+        <li><code>CreateAsync</code> calls repository's AddAsync</li>
+        <li><code>UpdateAsync</code> with non-existent ID throws <code>NotFoundException</code></li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using Moq;
+using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Services;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Enums;
+using SunSeeker.Domain.Exceptions;
+using SunSeeker.Domain.Interfaces;
+
+namespace SunSeeker.Tests.Unit.Services;
+
+public class DestinationServiceTests
+{
+    private readonly Mock&lt;IDestinationRepository&gt; _mockRepo;
+    private readonly DestinationService _service;
+
+    public DestinationServiceTests()
+    {
+        _mockRepo = new Mock&lt;IDestinationRepository&gt;();
+        _service = new DestinationService(_mockRepo.Object);
+    }
+
+    private static Destination CreateTestDestination()
+    {
+        var dest = Destination.Create("Beach Resort", "Spain",
+            "Sunny beach", 150m, 6, AccommodationType.Resort, 4);
+        // Set Id via reflection (EF normally sets this)
+        typeof(Destination).GetProperty("Id")!.SetValue(dest, 1);
+        return dest;
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_ExistingId_ReturnsDto()
+    {
+        var dest = CreateTestDestination();
+        _mockRepo.Setup(r => r.GetByIdAsync(1, It.IsAny&lt;CancellationToken&gt;()))
+            .ReturnsAsync(dest);
+
+        var result = await _service.GetByIdAsync(1);
+
+        Assert.NotNull(result);
+        Assert.Equal("Beach Resort", result!.Name);
+        Assert.Equal("Spain", result.Country);
+    }
+
+    [Fact]
+    public async Task GetByIdAsync_NonExistentId_ReturnsNull()
+    {
+        _mockRepo.Setup(r => r.GetByIdAsync(999, It.IsAny&lt;CancellationToken&gt;()))
+            .ReturnsAsync((Destination?)null);
+
+        var result = await _service.GetByIdAsync(999);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task CreateAsync_ValidRequest_CallsAddAsync()
+    {
+        var request = new CreateDestinationRequest(
+            "New Hotel", "France", "Nice hotel", 200m, 4,
+            AccommodationType.Hotel, 4);
+
+        await _service.CreateAsync(request);
+
+        _mockRepo.Verify(r => r.AddAsync(
+            It.IsAny&lt;Destination&gt;(), It.IsAny&lt;CancellationToken&gt;()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_NonExistentId_ThrowsNotFoundException()
+    {
+        _mockRepo.Setup(r => r.GetByIdAsync(999, It.IsAny&lt;CancellationToken&gt;()))
+            .ReturnsAsync((Destination?)null);
+
+        var request = new UpdateDestinationRequest(Name: "Updated");
+
+        await Assert.ThrowsAsync&lt;NotFoundException&gt;(
+            () => _service.UpdateAsync(999, request));
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 11.2 — Test the BookingService</h4>
+      <div class="file-path">tests/SunSeeker.Tests/Unit/Services/BookingServiceTests.cs</div>
+      <p>Write tests for: creating a booking (happy path), creating with non-existent destination (throws), creating with too many guests (throws from domain).</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using Moq;
+using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Services;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Enums;
+using SunSeeker.Domain.Exceptions;
+using SunSeeker.Domain.Interfaces;
+
+namespace SunSeeker.Tests.Unit.Services;
+
+public class BookingServiceTests
+{
+    private readonly Mock&lt;IBookingRepository&gt; _mockBookingRepo;
+    private readonly Mock&lt;IDestinationRepository&gt; _mockDestRepo;
+    private readonly Mock&lt;ICustomerRepository&gt; _mockCustRepo;
+    private readonly BookingService _service;
+
+    public BookingServiceTests()
+    {
+        _mockBookingRepo = new Mock&lt;IBookingRepository&gt;();
+        _mockDestRepo = new Mock&lt;IDestinationRepository&gt;();
+        _mockCustRepo = new Mock&lt;ICustomerRepository&gt;();
+        _service = new BookingService(
+            _mockBookingRepo.Object, _mockDestRepo.Object,
+            _mockCustRepo.Object);
+    }
+
+    private static Destination CreateTestDestination(int maxGuests = 6)
+    {
+        var d = Destination.Create("Beach", "Spain", "Nice", 100m,
+            maxGuests, AccommodationType.Resort, 4);
+        typeof(Destination).GetProperty("Id")!.SetValue(d, 1);
+        return d;
+    }
+
+    private static Customer CreateTestCustomer()
+    {
+        var c = Customer.Create("Jane", "Doe", "jane@test.com");
+        typeof(Customer).GetProperty("Id")!.SetValue(c, 1);
+        return c;
+    }
+
+    [Fact]
+    public async Task CreateAsync_ValidRequest_ReturnsBookingResponse()
+    {
+        var dest = CreateTestDestination();
+        var cust = CreateTestCustomer();
+        _mockDestRepo.Setup(r => r.GetByIdAsync(1, It.IsAny&lt;CancellationToken&gt;())).ReturnsAsync(dest);
+        _mockCustRepo.Setup(r => r.GetByIdAsync(1, It.IsAny&lt;CancellationToken&gt;())).ReturnsAsync(cust);
+
+        var request = new CreateBookingRequest(1, 1,
+            DateTime.UtcNow.AddDays(30), DateTime.UtcNow.AddDays(37), 2);
+
+        var result = await _service.CreateAsync(request);
+
+        Assert.NotNull(result);
+        Assert.Equal(7, result.Nights);
+        Assert.Equal("Pending", result.Status);
+    }
+
+    [Fact]
+    public async Task CreateAsync_NonExistentDestination_ThrowsNotFound()
+    {
+        _mockDestRepo.Setup(r => r.GetByIdAsync(999, It.IsAny&lt;CancellationToken&gt;()))
+            .ReturnsAsync((Destination?)null);
+
+        var request = new CreateBookingRequest(999, 1,
+            DateTime.UtcNow.AddDays(30), DateTime.UtcNow.AddDays(37), 2);
+
+        await Assert.ThrowsAsync&lt;NotFoundException&gt;(
+            () => _service.CreateAsync(request));
+    }
+
+    [Fact]
+    public async Task CreateAsync_TooManyGuests_ThrowsFromDomain()
+    {
+        var dest = CreateTestDestination(maxGuests: 2);
+        var cust = CreateTestCustomer();
+        _mockDestRepo.Setup(r => r.GetByIdAsync(1, It.IsAny&lt;CancellationToken&gt;())).ReturnsAsync(dest);
+        _mockCustRepo.Setup(r => r.GetByIdAsync(1, It.IsAny&lt;CancellationToken&gt;())).ReturnsAsync(cust);
+
+        var request = new CreateBookingRequest(1, 1,
+            DateTime.UtcNow.AddDays(30), DateTime.UtcNow.AddDays(37), 5);
+
+        await Assert.ThrowsAsync&lt;ArgumentOutOfRangeException&gt;(
+            () => _service.CreateAsync(request));
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 11.3 — Run All Tests</h4>
+<pre><code>dotnet test --verbosity normal</code></pre>
+      <p>All tests should pass. The <code>--verbosity normal</code> flag shows each test name and its result.</p>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 11</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 11: Service tests with Moq, TDD approach"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 12 -->
+<div class="module" data-track="core" data-module="12">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 12: SOLID Principles Deep Dive</h2><div class="meta"><span class="badge badge-core">Core</span> &bull; 2 hours &bull; Week 6</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 12</h4><p>Ensure Module 11 is committed. Stuck? Copy from <code>solutions/module-11/</code></p></div>
+
+    <p>You've been applying SOLID principles throughout the bootcamp without always naming them. Let's make them explicit.</p>
+
+    <h3>S — Single Responsibility</h3>
+    <p><strong>Each class should have one reason to change.</strong> Look at your code: <code>Destination</code> handles destination business rules. <code>DestinationService</code> handles destination use cases. <code>DestinationEndpoints</code> will handle HTTP. Three classes, three responsibilities.</p>
+
+    <h3>O — Open/Closed</h3>
+    <p><strong>Open for extension, closed for modification.</strong> When we add a new exception type, we extend the hierarchy — we don't modify existing exception classes. The middleware uses pattern matching to handle new types without changing its structure.</p>
+
+    <h3>L — Liskov Substitution</h3>
+    <p><strong>Subtypes must be substitutable for their base type.</strong> Any <code>BookingException</code> subclass (<code>DestinationFullException</code>, <code>CancellationDeadlineException</code>) can be caught as a <code>BookingException</code> and handled correctly.</p>
+
+    <h3>I — Interface Segregation</h3>
+    <p><strong>Don't force classes to implement interfaces they don't use.</strong> We have separate <code>IDestinationRepository</code>, <code>ICustomerRepository</code>, <code>IBookingRepository</code> — not one mega <code>IRepository</code> interface.</p>
+
+    <h3>D — Dependency Inversion</h3>
+    <p><strong>Depend on abstractions, not implementations.</strong> Services depend on <code>IDestinationRepository</code> (interface), not <code>DestinationRepository</code> (concrete class). This is why our tests work with mocks.</p>
+
+    <div class="why-box"><h4>Why SOLID matters</h4><p>SOLID isn't academic theory — it's what makes code <em>maintainable</em>. When someone asks "can we add a new accommodation type?", SOLID code means you add an enum value and maybe a new test. Non-SOLID code means touching 15 files and hoping nothing breaks.</p></div>
+
+    <div class="exercise">
+      <h4>Exercise 12.1 — SOLID Audit</h4>
+      <p>Review your codebase and identify where each SOLID principle is applied. Write comments in your code pointing out each principle. This is a reading and understanding exercise — no new code needed, just annotations.</p>
+      <p>For example, in <code>DestinationService.cs</code>:</p>
+<pre><code>// SOLID: Single Responsibility — this service only handles destinations
+// SOLID: Dependency Inversion — depends on IDestinationRepository, not concrete class
+public class DestinationService : IDestinationService
+{
+    private readonly IDestinationRepository _repository; // D: abstraction
+    ...
+}</code></pre>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 12</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 12: SOLID annotations and architecture review"</code>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PART 3 ===== -->
+<div class="part-divider" data-track="fw48"><h2>Part 3 — .NET Framework 4.8 Track</h2><p>Weeks 8–9: Working with legacy codebases using ASP.NET MVC and Entity Framework 6.</p></div>
+
+<!-- MODULE 13 -->
+<div class="module" data-track="fw48" data-module="13">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 13: .NET Framework 4.8 — Project Setup &amp; MVC Basics</h2><div class="meta"><span class="badge badge-fw48">.NET FW 4.8</span> &bull; 3 hours &bull; Week 7</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <p>Many companies still run .NET Framework 4.8 applications. Understanding the older patterns helps you work on legacy codebases and appreciate what .NET 10 improves.</p>
+    <div class="why-box"><h4>Why learn Framework 4.8?</h4><p>Your team's existing codebase likely uses it. Understanding MVC controllers, Web.config, and EF6 means you can fix bugs and add features to current projects while building new ones in .NET 10.</p></div>
+    <h3>Key Differences from .NET 10</h3>
+    <p>Framework 4.8 uses <strong>ASP.NET MVC 5</strong> with controllers (not Minimal APIs), <strong>Entity Framework 6</strong> (not EF Core), and <strong>Web.config</strong> (not appsettings.json). The patterns are similar but more verbose.</p>
+    <div class="exercise">
+      <h4>Exercise 13.1 — Create a Framework 4.8 Project</h4>
+      <p>In Visual Studio 2022: File → New → Project → ASP.NET Web Application (.NET Framework). Select MVC template. Name it <code>SunSeeker.Legacy</code>.</p>
+      <p>This exercise is done in Visual Studio's UI since Framework projects don't use the <code>dotnet</code> CLI. Explore the generated structure: Controllers, Models, Views, Web.config.</p>
+    </div>
+    <div class="exercise">
+      <h4>Exercise 13.2 — Create a Destination Controller</h4>
+      <p>Create <code>DestinationController</code> in the Controllers folder. Add an Index action that returns a list of hardcoded destinations to a view. Notice how MVC controllers return <code>ActionResult</code> and use Razor views (.cshtml) instead of JSON responses.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// Controllers/DestinationController.cs
+using System.Collections.Generic;
+using System.Web.Mvc;
+using SunSeeker.Legacy.Models;
+
+namespace SunSeeker.Legacy.Controllers
+{
+    public class DestinationController : Controller
+    {
+        public ActionResult Index()
+        {
+            var destinations = new List&lt;DestinationViewModel&gt;
+            {
+                new DestinationViewModel { Id = 1, Name = "Costa del Sol",
+                    Country = "Spain", PricePerNight = 85m },
+                new DestinationViewModel { Id = 2, Name = "Santorini",
+                    Country = "Greece", PricePerNight = 120m }
+            };
+            return View(destinations);
+        }
+    }
+}
+
+// Models/DestinationViewModel.cs
+namespace SunSeeker.Legacy.Models
+{
+    public class DestinationViewModel
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public string Country { get; set; }
+        public decimal PricePerNight { get; set; }
+    }
+}</code></pre>
+      </div>
+    </div>
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 13</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 13: Framework 4.8 MVC project with basic controller"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 14 -->
+<div class="module" data-track="fw48" data-module="14">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 14: Entity Framework 6 &amp; Database First</h2><div class="meta"><span class="badge badge-fw48">.NET FW 4.8</span> &bull; 3 hours &bull; Week 7</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <p>Entity Framework 6 is the database library for .NET Framework. It's conceptually similar to EF Core but with different APIs and conventions.</p>
+    <div class="exercise">
+      <h4>Exercise 14.1 — Add EF6 and Create a DbContext</h4>
+      <p>Install <code>EntityFramework</code> via NuGet Package Manager. Create a <code>SunSeekerDbContext</code> using <code>DbContext</code> base class (not <code>Microsoft.EntityFrameworkCore</code>). Add <code>DbSet</code> properties for your models.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using System.Data.Entity;
+
+namespace SunSeeker.Legacy.Data
+{
+    public class SunSeekerDbContext : DbContext
+    {
+        public SunSeekerDbContext()
+            : base("name=SunSeekerConnection") { }
+
+        public DbSet&lt;Destination&gt; Destinations { get; set; }
+        public DbSet&lt;Booking&gt; Bookings { get; set; }
+    }
+}</code></pre>
+        <p>Note: EF6 uses <code>System.Data.Entity</code>, not <code>Microsoft.EntityFrameworkCore</code>. The connection string goes in <code>Web.config</code>, not <code>appsettings.json</code>.</p>
+      </div>
+    </div>
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 14</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 14: Entity Framework 6 with DbContext"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 15 -->
+<div class="module" data-track="fw48" data-module="15">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 15: DI in Framework 4.8 with Autofac</h2><div class="meta"><span class="badge badge-fw48">.NET FW 4.8</span> &bull; 2 hours &bull; Week 8</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <p>.NET Framework doesn't have built-in dependency injection. We use <strong>Autofac</strong> — a popular third-party DI container. The concepts are the same as .NET 10's built-in DI, just with different registration syntax.</p>
+    <div class="exercise">
+      <h4>Exercise 15.1 — Set Up Autofac</h4>
+      <p>Install <code>Autofac.Mvc5</code> via NuGet. Create a <code>ContainerConfig</code> class in <code>App_Start</code> that registers your repositories and services. Wire it up in <code>Global.asax.cs</code>.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// App_Start/ContainerConfig.cs
+using Autofac;
+using Autofac.Integration.Mvc;
+using System.Web.Mvc;
+
+namespace SunSeeker.Legacy
+{
+    public static class ContainerConfig
+    {
+        public static void Register()
+        {
+            var builder = new ContainerBuilder();
+
+            // Register MVC controllers
+            builder.RegisterControllers(typeof(MvcApplication).Assembly);
+
+            // Register services and repositories
+            builder.RegisterType&lt;DestinationRepository&gt;()
+                .As&lt;IDestinationRepository&gt;()
+                .InstancePerRequest();
+
+            builder.RegisterType&lt;DestinationService&gt;()
+                .As&lt;IDestinationService&gt;()
+                .InstancePerRequest();
+
+            var container = builder.Build();
+            DependencyResolver.SetResolver(
+                new AutofacDependencyResolver(container));
+        }
+    }
+}</code></pre>
+        <p>Compare this with .NET 10's <code>builder.Services.AddScoped&lt;IDestinationService, DestinationService&gt;()</code> — same concept, different API.</p>
+      </div>
+    </div>
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 15</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 15: Autofac DI in Framework 4.8"</code>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PART 4 ===== -->
+<div class="part-divider" data-track="net10"><h2>Part 4 — Wiring Up the .NET 10 API</h2><p>Weeks 8–9: Minimal API endpoints, EF Core with SQLite, and a working HTML frontend.</p></div>
+
+<!-- MODULE 16 -->
+<div class="module" data-track="net10" data-module="16">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 16: Minimal APIs &amp; Endpoint Routing</h2><div class="meta"><span class="badge badge-net10">.NET 10</span> &bull; 3 hours &bull; Week 7</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 16</h4><p>Ensure Module 12 is committed (or Module 15 if you did the FW track). Stuck? Copy from <code>solutions/module-12/</code></p></div>
+
+    <p>Time to expose our domain logic to the outside world! .NET 10's <strong>Minimal APIs</strong> let you define HTTP endpoints with minimal boilerplate. Combined with <code>MapGroup()</code>, you can organise endpoints cleanly.</p>
+
+    <div class="why-box"><h4>Why Minimal APIs?</h4><p>Traditional MVC controllers require a lot of ceremony — inheritance, attributes, action results. Minimal APIs are just functions: receive a request, do something, return a result. They're faster to write, easier to read, and perform better.</p></div>
+
+    <div class="exercise">
+      <h4>Exercise 16.1 — Create Destination Endpoints</h4>
+      <div class="file-path">src/SunSeeker.Api/Endpoints/DestinationEndpoints.cs</div>
+      <p>Create an <code>Endpoints</code> folder. Create a static class with an extension method <code>MapDestinationEndpoints</code> that defines:</p>
+      <ol>
+        <li><code>GET /api/destinations</code> — get all or search</li>
+        <li><code>GET /api/destinations/{id}</code> — get by ID</li>
+        <li><code>POST /api/destinations</code> — create</li>
+        <li><code>PUT /api/destinations/{id}</code> — update</li>
+      </ol>
+      <p>Use <code>MapGroup("/api/destinations")</code> to group them. Inject <code>IDestinationService</code> as a parameter — .NET 10 does this automatically.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Interfaces;
+using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Api.Endpoints;
+
+public static class DestinationEndpoints
+{
+    public static void MapDestinationEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/destinations")
+            .WithTags("Destinations").WithOpenApi();
+
+        group.MapGet("/", async (IDestinationService service,
+            string? keyword, decimal? minPrice, decimal? maxPrice,
+            AccommodationType? type, int? minStarRating,
+            CancellationToken ct) =>
+        {
+            if (keyword is not null || minPrice.HasValue || maxPrice.HasValue
+                || type.HasValue || minStarRating.HasValue)
+            {
+                var search = new DestinationSearchRequest
+                {
+                    Keyword = keyword, MinPrice = minPrice,
+                    MaxPrice = maxPrice, Type = type,
+                    MinStarRating = minStarRating
+                };
+                return Results.Ok(await service.SearchAsync(search, ct));
+            }
+            return Results.Ok(await service.GetAllAsync(ct));
+        }).WithName("GetDestinations");
+
+        group.MapGet("/{id:int}", async (int id,
+            IDestinationService service, CancellationToken ct) =>
+        {
+            var dest = await service.GetByIdAsync(id, ct);
+            return dest is not null
+                ? Results.Ok(dest)
+                : Results.NotFound(new { error = $"Destination {id} not found." });
+        }).WithName("GetDestinationById");
+
+        group.MapPost("/", async (CreateDestinationRequest request,
+            IDestinationService service, CancellationToken ct) =>
+        {
+            var created = await service.CreateAsync(request, ct);
+            return Results.Created($"/api/destinations/{created.Id}", created);
+        }).WithName("CreateDestination");
+
+        group.MapPut("/{id:int}", async (int id,
+            UpdateDestinationRequest request,
+            IDestinationService service, CancellationToken ct) =>
+        {
+            var updated = await service.UpdateAsync(id, request, ct);
+            return Results.Ok(updated);
+        }).WithName("UpdateDestination");
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 16.2 — Create Booking and Customer Endpoints</h4>
+      <div class="file-path">src/SunSeeker.Api/Endpoints/BookingEndpoints.cs</div>
+      <div class="file-path">src/SunSeeker.Api/Endpoints/CustomerEndpoints.cs</div>
+      <p>Follow the same pattern. Booking endpoints need: GET all, GET by ID, POST create, POST confirm (/{id}/confirm), POST cancel (/{id}/cancel). Customer endpoints: GET all, GET by ID, POST create.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// BookingEndpoints.cs
+using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Interfaces;
+
+namespace SunSeeker.Api.Endpoints;
+
+public static class BookingEndpoints
+{
+    public static void MapBookingEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/bookings")
+            .WithTags("Bookings").WithOpenApi();
+
+        group.MapGet("/", async (IBookingService service, CancellationToken ct) =>
+            Results.Ok(await service.GetAllAsync(ct)));
+
+        group.MapGet("/{id:int}", async (int id, IBookingService service, CancellationToken ct) =>
+        {
+            var booking = await service.GetByIdAsync(id, ct);
+            return booking is not null ? Results.Ok(booking)
+                : Results.NotFound(new { error = $"Booking {id} not found." });
+        });
+
+        group.MapPost("/", async (CreateBookingRequest request,
+            IBookingService service, CancellationToken ct) =>
+        {
+            var created = await service.CreateAsync(request, ct);
+            return Results.Created($"/api/bookings/{created.Id}", created);
+        });
+
+        group.MapPost("/{id:int}/confirm", async (int id,
+            IBookingService service, CancellationToken ct) =>
+            Results.Ok(await service.ConfirmAsync(id, ct)));
+
+        group.MapPost("/{id:int}/cancel", async (int id,
+            IBookingService service, CancellationToken ct) =>
+            Results.Ok(await service.CancelAsync(id, ct)));
+    }
+}
+
+// CustomerEndpoints.cs
+using SunSeeker.Application.DTOs;
+using SunSeeker.Application.Interfaces;
+
+namespace SunSeeker.Api.Endpoints;
+
+public static class CustomerEndpoints
+{
+    public static void MapCustomerEndpoints(this WebApplication app)
+    {
+        var group = app.MapGroup("/api/customers")
+            .WithTags("Customers").WithOpenApi();
+
+        group.MapGet("/", async (ICustomerService service, CancellationToken ct) =>
+            Results.Ok(await service.GetAllAsync(ct)));
+
+        group.MapGet("/{id:int}", async (int id, ICustomerService service, CancellationToken ct) =>
+        {
+            var cust = await service.GetByIdAsync(id, ct);
+            return cust is not null ? Results.Ok(cust)
+                : Results.NotFound(new { error = $"Customer {id} not found." });
+        });
+
+        group.MapPost("/", async (CreateCustomerRequest request,
+            ICustomerService service, CancellationToken ct) =>
+        {
+            var created = await service.CreateAsync(request, ct);
+            return Results.Created($"/api/customers/{created.Id}", created);
+        });
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 16</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 16: Minimal API endpoints for all three resources"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 17 -->
+<div class="module" data-track="net10" data-module="17">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 17: Entity Framework Core &amp; SQLite</h2><div class="meta"><span class="badge badge-net10">.NET 10</span> &bull; 3 hours &bull; Week 8</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 17</h4><p>Ensure Module 16 is committed. Stuck? Copy from <code>solutions/module-16/</code></p></div>
+
+    <p>Our interfaces promised a way to load and save data. Now we implement that promise using <strong>Entity Framework Core</strong> with <strong>SQLite</strong> — a file-based database that requires zero installation.</p>
+
+    <div class="why-box"><h4>Why SQLite?</h4><p>No SQL Server installation needed. The database is a single file. Perfect for development and learning. In production, you'd swap to SQL Server or PostgreSQL — and because we used interfaces, nothing in the Domain or Application layers would change.</p></div>
+
+    <div class="exercise">
+      <h4>Exercise 17.1 — Add NuGet Packages</h4>
+<pre><code>cd src/SunSeeker.Infrastructure
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite</code></pre>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 17.2 — Create the DbContext</h4>
+      <div class="file-path">src/SunSeeker.Infrastructure/Data/SunSeekerDbContext.cs</div>
+      <p>Delete <code>Class1.cs</code>. Create a <code>Data</code> folder. Implement <code>SunSeekerDbContext</code> with:</p>
+      <ol>
+        <li><code>DbSet</code> properties for Destination, Customer, Booking</li>
+        <li>Fluent API configuration in <code>OnModelCreating</code> (property lengths, enum storage as string)</li>
+        <li>Seed data — at least 5 destinations and 2 customers using <code>HasData()</code></li>
+      </ol>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using Microsoft.EntityFrameworkCore;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Enums;
+
+namespace SunSeeker.Infrastructure.Data;
+
+public class SunSeekerDbContext : DbContext
+{
+    public SunSeekerDbContext(DbContextOptions&lt;SunSeekerDbContext&gt; options)
+        : base(options) { }
+
+    public DbSet&lt;Destination&gt; Destinations => Set&lt;Destination&gt;();
+    public DbSet&lt;Customer&gt; Customers => Set&lt;Customer&gt;();
+    public DbSet&lt;Booking&gt; Bookings => Set&lt;Booking&gt;();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity&lt;Destination&gt;(e =>
+        {
+            e.HasKey(d => d.Id);
+            e.Property(d => d.Name).HasMaxLength(100).IsRequired();
+            e.Property(d => d.Country).HasMaxLength(60).IsRequired();
+            e.Property(d => d.PricePerNight).HasColumnType("decimal(10,2)");
+            e.Property(d => d.Type).HasConversion&lt;string&gt;().HasMaxLength(20);
+        });
+
+        modelBuilder.Entity&lt;Customer&gt;(e =>
+        {
+            e.HasKey(c => c.Id);
+            e.Property(c => c.Email).HasMaxLength(200).IsRequired();
+            e.HasIndex(c => c.Email).IsUnique();
+            e.Property(c => c.Tier).HasConversion&lt;string&gt;().HasMaxLength(20);
+        });
+
+        modelBuilder.Entity&lt;Booking&gt;(e =>
+        {
+            e.HasKey(b => b.Id);
+            e.Property(b => b.BookingReference).HasMaxLength(20).IsRequired();
+            e.HasIndex(b => b.BookingReference).IsUnique();
+            e.Property(b => b.Status).HasConversion&lt;string&gt;().HasMaxLength(20);
+            e.Property(b => b.TotalCost).HasColumnType("decimal(10,2)");
+            e.HasOne(b => b.Destination).WithMany()
+                .HasForeignKey(b => b.DestinationId);
+            e.HasOne(b => b.Customer).WithMany()
+                .HasForeignKey(b => b.CustomerId);
+        });
+
+        // Seed data — using anonymous objects because
+        // HasData can't call factory methods
+        modelBuilder.Entity&lt;Destination&gt;().HasData(
+            new { Id = 1, Name = "Costa del Sol", Country = "Spain",
+                Description = "Sun-drenched beaches and vibrant nightlife",
+                PricePerNight = 85.00m, MaxGuests = 4,
+                Type = AccommodationType.Hotel, StarRating = 4,
+                IsAvailable = true, ImageUrl = "",
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = (DateTime?)null },
+            new { Id = 2, Name = "Santorini Sunset Villa", Country = "Greece",
+                Description = "Stunning caldera views",
+                PricePerNight = 220.00m, MaxGuests = 6,
+                Type = AccommodationType.Villa, StarRating = 5,
+                IsAvailable = true, ImageUrl = "",
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = (DateTime?)null },
+            new { Id = 3, Name = "Bali Beach Hostel", Country = "Indonesia",
+                Description = "Budget-friendly tropical paradise",
+                PricePerNight = 25.00m, MaxGuests = 2,
+                Type = AccommodationType.Hostel, StarRating = 3,
+                IsAvailable = true, ImageUrl = "",
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+                UpdatedAt = (DateTime?)null }
+        );
+
+        modelBuilder.Entity&lt;Customer&gt;().HasData(
+            new { Id = 1, FirstName = "Alice", LastName = "Johnson",
+                Email = "alice@example.com", Phone = "07700 900001",
+                LoyaltyPoints = 150, Tier = LoyaltyTier.Silver,
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) },
+            new { Id = 2, FirstName = "Bob", LastName = "Smith",
+                Email = "bob@example.com", Phone = "07700 900002",
+                LoyaltyPoints = 0, Tier = LoyaltyTier.Bronze,
+                CreatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc) }
+        );
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 17.3 — Implement Repositories</h4>
+      <div class="file-path">src/SunSeeker.Infrastructure/Repositories/DestinationRepository.cs</div>
+      <div class="file-path">src/SunSeeker.Infrastructure/Repositories/CustomerRepository.cs</div>
+      <div class="file-path">src/SunSeeker.Infrastructure/Repositories/BookingRepository.cs</div>
+      <p>Create a <code>Repositories</code> folder. Each repository takes <code>SunSeekerDbContext</code> in its constructor and implements the corresponding interface using EF Core methods (<code>FindAsync</code>, <code>ToListAsync</code>, <code>AddAsync</code>, <code>SaveChangesAsync</code>).</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// DestinationRepository.cs
+using Microsoft.EntityFrameworkCore;
+using SunSeeker.Domain.Entities;
+using SunSeeker.Domain.Enums;
+using SunSeeker.Domain.Interfaces;
+using SunSeeker.Infrastructure.Data;
+
+namespace SunSeeker.Infrastructure.Repositories;
+
+public class DestinationRepository : IDestinationRepository
+{
+    private readonly SunSeekerDbContext _db;
+    public DestinationRepository(SunSeekerDbContext db) { _db = db; }
+
+    public async Task&lt;Destination?&gt; GetByIdAsync(int id, CancellationToken ct = default)
+        => await _db.Destinations.FindAsync([id], ct);
+
+    public async Task&lt;IReadOnlyList&lt;Destination&gt;&gt; GetAllAsync(CancellationToken ct = default)
+        => await _db.Destinations.OrderBy(d => d.Name).ToListAsync(ct);
+
+    public async Task&lt;IReadOnlyList&lt;Destination&gt;&gt; SearchAsync(
+        string? keyword, decimal? minPrice, decimal? maxPrice,
+        AccommodationType? type, int? minStarRating, CancellationToken ct = default)
+    {
+        IQueryable&lt;Destination&gt; query = _db.Destinations;
+        if (!string.IsNullOrWhiteSpace(keyword))
+            query = query.Where(d => d.Name.Contains(keyword) || d.Country.Contains(keyword));
+        if (minPrice.HasValue) query = query.Where(d => d.PricePerNight >= minPrice.Value);
+        if (maxPrice.HasValue) query = query.Where(d => d.PricePerNight &lt;= maxPrice.Value);
+        if (type.HasValue) query = query.Where(d => d.Type == type.Value);
+        if (minStarRating.HasValue) query = query.Where(d => d.StarRating >= minStarRating.Value);
+        return await query.OrderBy(d => d.Name).ToListAsync(ct);
+    }
+
+    public async Task AddAsync(Destination destination, CancellationToken ct = default)
+    { _db.Destinations.Add(destination); await _db.SaveChangesAsync(ct); }
+
+    public async Task UpdateAsync(Destination destination, CancellationToken ct = default)
+    { _db.Destinations.Update(destination); await _db.SaveChangesAsync(ct); }
+
+    public async Task&lt;bool&gt; ExistsAsync(int id, CancellationToken ct = default)
+        => await _db.Destinations.AnyAsync(d => d.Id == id, ct);
+}</code></pre>
+        <p>Customer and Booking repositories follow the same pattern. See the full solution files in <code>solutions/module-17/</code>.</p>
+      </div>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 17</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 17: EF Core with SQLite, repositories, seed data"</code>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 18 -->
+<div class="module" data-track="net10" data-module="18">
+  <div class="module-header" onclick="toggleModule(this)">
+    <div class="check" onclick="event.stopPropagation(); toggleCheck(this)"></div>
+    <div class="info"><h2>Module 18: Wiring It All Together — The Complete API</h2><div class="meta"><span class="badge badge-net10">.NET 10</span> &bull; 3 hours &bull; Week 9</div></div>
+    <div class="arrow">&#9654;</div>
+  </div>
+  <div class="module-body">
+    <div class="git-checkpoint"><h4>Git Checkpoint — Start of Module 18</h4><p>Ensure Module 17 is committed. Stuck? Copy from <code>solutions/module-17/</code></p></div>
+
+    <p>This is the final module! We wire up dependency injection, configure the middleware pipeline, add Swagger documentation, and serve the HTML frontend. At the end, you'll have a fully working API.</p>
+
+    <div class="exercise">
+      <h4>Exercise 18.1 — Create the Service Registration Extension</h4>
+      <div class="file-path">src/SunSeeker.Api/Extensions/ServiceRegistration.cs</div>
+      <p>Create an extension method <code>AddSunSeekerServices</code> that registers: the DbContext (SQLite), all three repositories, and all three services.</p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>using Microsoft.EntityFrameworkCore;
+using SunSeeker.Application.Interfaces;
+using SunSeeker.Application.Services;
+using SunSeeker.Domain.Interfaces;
+using SunSeeker.Infrastructure.Data;
+using SunSeeker.Infrastructure.Repositories;
+
+namespace SunSeeker.Api.Extensions;
+
+public static class ServiceRegistration
+{
+    public static IServiceCollection AddSunSeekerServices(
+        this IServiceCollection services, IConfiguration config)
+    {
+        services.AddDbContext&lt;SunSeekerDbContext&gt;(options =>
+            options.UseSqlite(config.GetConnectionString("DefaultConnection")));
+
+        services.AddScoped&lt;IDestinationRepository, DestinationRepository&gt;();
+        services.AddScoped&lt;ICustomerRepository, CustomerRepository&gt;();
+        services.AddScoped&lt;IBookingRepository, BookingRepository&gt;();
+
+        services.AddScoped&lt;IDestinationService, DestinationService&gt;();
+        services.AddScoped&lt;IBookingService, BookingService&gt;();
+        services.AddScoped&lt;ICustomerService, CustomerService&gt;();
+
+        return services;
+    }
+}</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 18.2 — Configure Program.cs</h4>
+      <div class="file-path">src/SunSeeker.Api/Program.cs</div>
+      <p>Replace the generated Program.cs with the composition root that wires everything together: services, Swagger, CORS, middleware, endpoints, static files, and database creation.</p>
+      <div class="file-path">src/SunSeeker.Api/appsettings.json</div>
+      <p>Add the SQLite connection string: <code>"DefaultConnection": "Data Source=sunseeker.db"</code></p>
+      <button class="stuck-btn" onclick="toggleSolution(this)">Stuck? Show solution <span class="arrow-icon">&#9654;</span></button>
+      <div class="solution">
+<pre><code>// Program.cs
+using Microsoft.EntityFrameworkCore;
+using SunSeeker.Api.Endpoints;
+using SunSeeker.Api.Extensions;
+using SunSeeker.Api.Middleware;
+using SunSeeker.Infrastructure.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSunSeekerServices(builder.Configuration);
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new()
+    {
+        Title = "SunSeeker Holidays API", Version = "v1",
+        Description = "A holiday booking API built with .NET 10 best practices."
+    });
+});
+builder.Services.AddCors(o => o.AddPolicy("AllowFrontend",
+    p => p.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
+
+var app = builder.Build();
+
+app.UseMiddleware&lt;ExceptionHandlingMiddleware&gt;();
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI(o => { o.RoutePrefix = "swagger"; });
+}
+app.UseCors("AllowFrontend");
+app.UseStaticFiles();
+
+app.MapDestinationEndpoints();
+app.MapBookingEndpoints();
+app.MapCustomerEndpoints();
+app.MapGet("/", () => Results.Redirect("/index.html"));
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService&lt;SunSeekerDbContext&gt;();
+    db.Database.EnsureCreated();
+}
+
+app.Run();
+
+public partial class Program { }</code></pre>
+        <p>That last line — <code>public partial class Program { }</code> — makes the Program class accessible to integration tests using <code>WebApplicationFactory</code>.</p>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 18.3 — Run It!</h4>
+<pre><code>cd src/SunSeeker.Api
+dotnet run</code></pre>
+      <p>Open your browser to <code>https://localhost:5001/swagger</code> to see the API documentation. Try the endpoints! Then visit <code>https://localhost:5001</code> for the HTML frontend (we'll add that as the final step in the solutions folder).</p>
+    </div>
+
+    <div class="exercise">
+      <h4>Exercise 18.4 — Run All Tests One Final Time</h4>
+<pre><code>cd C:\Dev\SunSeekerHolidays
+dotnet test --verbosity normal</code></pre>
+      <p>Every test should pass. You've built a complete, tested, well-architected .NET 10 API from scratch.</p>
+    </div>
+
+    <div class="git-checkpoint"><h4>Git Checkpoint — End of Module 18 (FINAL)</h4>
+      <code class="git-cmd">git add .
+git commit -m "Module 18: Complete SunSeeker Holidays API - BOOTCAMP COMPLETE!"</code>
+      <p style="margin-top:0.5rem;font-size:0.95rem;"><strong>Congratulations!</strong> You've built a real-world .NET 10 API from scratch with Clean Architecture, SOLID principles, unit tests, and a working frontend. The complete reference implementation is in the <code>solutions/complete/</code> folder.</p>
+    </div>
+  </div>
+</div>
+
+<!--END-MODULES-->
+
+</div>
+<script>
+function toggleModule(header){header.closest('.module').classList.toggle('open');}
+function toggleCheck(el){el.classList.toggle('done');el.textContent=el.classList.contains('done')?'\u2713':'';saveProgress();updateProgress();}
+function toggleSolution(btn){btn.classList.toggle('revealed');var s=btn.nextElementSibling;s.classList.toggle('show');if(s.classList.contains('show')){btn.firstChild.textContent='Hide solution ';}else{btn.firstChild.textContent='Stuck? Show solution ';}}
+document.querySelectorAll('.nav-bar button').forEach(function(btn){btn.addEventListener('click',function(){
+  document.querySelectorAll('.nav-bar button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  var f=btn.dataset.filter;
+  // Modules: core modules always appear in net10 and fw48 tracks (they're the shared foundation)
+  document.querySelectorAll('.module').forEach(function(m){
+    var t=m.dataset.track;
+    var show=(f==='all')||(f==='core'&&t==='core')||(f==='net10'&&(t==='core'||t==='net10'))||(f==='fw48'&&(t==='core'||t==='fw48'));
+    m.style.display=show?'':'none';
+  });
+  // Section dividers: show/hide based on which track is active
+  document.querySelectorAll('.part-divider').forEach(function(d){
+    var dt=d.dataset.track||'shared';
+    var show=(f==='all')||(dt==='shared')||(dt===f);
+    d.style.display=show?'':'none';
+  });
+  updateProgress();
+});});
+function saveProgress(){var c={};document.querySelectorAll('.module').forEach(function(m){if(m.querySelector('.check').classList.contains('done'))c[m.dataset.module]=true;});try{localStorage.setItem('ss-bootcamp',JSON.stringify(c));}catch(e){}}
+function loadProgress(){try{var c=JSON.parse(localStorage.getItem('ss-bootcamp')||'{}');document.querySelectorAll('.module').forEach(function(m){if(c[m.dataset.module]){var ch=m.querySelector('.check');ch.classList.add('done');ch.textContent='\u2713';}});}catch(e){}}
+function updateProgress(){var all=document.querySelectorAll('.module'),vis=[].filter.call(all,function(m){return m.style.display!=='none';}),t=vis.length,d=[].filter.call(vis,function(m){return m.querySelector('.check').classList.contains('done');}).length,p=t>0?Math.round(d/t*100):0;document.getElementById('progressFill').style.width=p+'%';document.getElementById('progressText').textContent=d+' / '+t+' modules completed';}
+document.querySelectorAll('pre').forEach(function(pre){var btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.onclick=function(){navigator.clipboard.writeText(pre.textContent.replace('Copy','').trim());btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy';},1500);};pre.appendChild(btn);});
+loadProgress();updateProgress();
+</script>
+</body>
+</html>

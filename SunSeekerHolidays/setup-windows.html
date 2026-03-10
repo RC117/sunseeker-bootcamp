@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Windows Setup Guide — SunSeeker C# Bootcamp</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--accent:#6366f1;--accent2:#22d3ee;--green:#34d399;--orange:#fb923c;--warn:#eab308;--danger:#ef4444;--text:#e2e8f0;--dim:#94a3b8;--border:#334155;--code-bg:#0d1117}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+
+.hero{background:linear-gradient(135deg,#1e3a5f,#1d4ed8,#0891b2);padding:2.5rem 2rem;text-align:center}
+.hero h1{font-size:2rem;font-weight:800;margin-bottom:.4rem}
+.hero h1 span{color:var(--accent2)}
+.hero p{opacity:.85;max-width:580px;margin:.5rem auto 0}
+
+.progress-strip{background:var(--card);border-bottom:1px solid var(--border);padding:.75rem 2rem;display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;position:sticky;top:0;z-index:100}
+.step-pill{padding:.3rem .9rem;border-radius:999px;font-size:.8rem;font-weight:600;border:1px solid var(--border);color:var(--dim);cursor:pointer;transition:.2s;white-space:nowrap}
+.step-pill.done{background:var(--green);border-color:var(--green);color:#000}
+.step-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.step-pill:hover:not(.done){border-color:var(--accent);color:var(--accent)}
+
+.container{max-width:860px;margin:0 auto;padding:2rem 1.5rem}
+
+/* Steps */
+.step{background:var(--card);border:1px solid var(--border);border-radius:14px;margin:1.5rem 0;overflow:hidden;scroll-margin-top:80px}
+.step-header{padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1rem}
+.step-num{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1rem;flex-shrink:0}
+.step-title h2{font-size:1.15rem;font-weight:700}
+.step-title .sub{color:var(--dim);font-size:.85rem;margin-top:2px}
+.step-body{padding:0 1.5rem 1.5rem}
+
+/* Content blocks */
+.why{background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.3);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0}
+.why .label{color:var(--accent);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.do{background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.25);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0}
+.do .label{color:var(--green);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.check{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.25);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0}
+.check .label{color:var(--warn);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.warn-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0}
+.warn-box .label{color:var(--danger);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+.analogy{background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.25);border-radius:8px;padding:1rem 1.1rem;margin:1rem 0}
+.analogy .label{color:var(--orange);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:.4rem}
+
+pre,code.block{background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:.85rem 1rem;overflow-x:auto;font-size:.85rem;line-height:1.6;font-family:'Cascadia Code','Fira Code',Consolas,monospace;margin:.6rem 0;display:block}
+code.inline{background:rgba(99,102,241,.2);padding:.15rem .4rem;border-radius:4px;font-size:.85rem;font-family:'Cascadia Code',Consolas,monospace}
+
+.done-btn{display:inline-flex;align-items:center;gap:.4rem;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.3);color:var(--green);padding:.4rem .9rem;border-radius:6px;cursor:pointer;font-size:.85rem;margin-top:1rem;font-weight:600;transition:.2s}
+.done-btn:hover{background:rgba(52,211,153,.2)}
+.done-btn.ticked{background:var(--green);color:#000;border-color:var(--green)}
+
+h3{margin:1rem 0 .4rem;font-size:1rem}
+p{margin:.5rem 0}
+ul,ol{padding-left:1.5rem;margin:.4rem 0}
+li{margin-bottom:.3rem}
+strong{color:#fff}
+
+/* Screenshot mockups */
+.screen{background:#1a1a2e;border:1px solid var(--border);border-radius:8px;padding:1rem;margin:.75rem 0;font-size:.8rem}
+.screen .titlebar{display:flex;gap:.4rem;margin-bottom:.75rem;align-items:center}
+.screen .dot{width:10px;height:10px;border-radius:50%}
+.screen .dot.r{background:#ef4444}
+.screen .dot.y{background:#eab308}
+.screen .dot.g{background:#22c55e}
+.screen .titlebar span{color:var(--dim);font-size:.75rem;margin-left:.4rem}
+.screen .output{color:#a3e635;font-family:Consolas,monospace;line-height:1.5}
+.screen .prompt{color:#94a3b8}
+.screen .highlight{color:var(--accent2)}
+
+/* Troubleshoot table */
+table{width:100%;border-collapse:collapse;margin:.75rem 0;font-size:.85rem}
+th,td{padding:.6rem .9rem;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--accent);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+tr:hover{background:rgba(255,255,255,.02)}
+
+/* Final card */
+.finish{background:linear-gradient(135deg,rgba(99,102,241,.2),rgba(34,211,238,.1));border:1px solid rgba(99,102,241,.4);border-radius:14px;padding:2rem;text-align:center;margin:2rem 0}
+.finish h2{font-size:1.4rem;margin-bottom:.5rem}
+.finish p{color:var(--dim)}
+
+footer{text-align:center;color:var(--dim);font-size:.8rem;padding:2rem;border-top:1px solid var(--border)}
+
+@media(max-width:600px){
+.hero h1{font-size:1.5rem}
+.container{padding:1rem}
+.step-body,.step-header{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+<h1>Windows Setup Guide<br><span>SunSeeker C# Bootcamp — Day Zero</span></h1>
+<p>A step-by-step guide to getting your Windows machine ready to write C# code, with a clear explanation of <em>why</em> each piece is needed.</p>
+</div>
+
+<div class="progress-strip" id="progressStrip">
+<span class="step-pill active" onclick="scrollTo(0)" data-step="1">1 · Understanding</span>
+<span class="step-pill" onclick="goTo('step2')" data-step="2">2 · .NET SDK</span>
+<span class="step-pill" onclick="goTo('step3')" data-step="3">3 · Visual Studio</span>
+<span class="step-pill" onclick="goTo('step4')" data-step="4">4 · First Project</span>
+<span class="step-pill" onclick="goTo('step5')" data-step="5">5 · Git</span>
+<span class="step-pill" onclick="goTo('step6')" data-step="6">6 · SunSeeker App</span>
+<span class="step-pill" onclick="goTo('step7')" data-step="7">7 · Run Tests</span>
+<span class="step-pill" onclick="goTo('step8')" data-step="8">8 · Verify</span>
+</div>
+
+<div class="container">
+
+<!-- ====================================================== -->
+<!-- STEP 1 — Understanding the pieces -->
+<!-- ====================================================== -->
+<div class="step" id="step1">
+<div class="step-header">
+<div class="step-num">1</div>
+<div class="step-title">
+<h2>Understanding the Pieces — What Are We Installing and Why?</h2>
+<div class="sub">Start here · 10 minutes reading · No installation yet</div>
+</div>
+</div>
+<div class="step-body">
+
+<p>Before we install anything, let's understand <em>why</em> each tool exists. As testers, you wouldn't run a test without understanding what you're testing — same principle here.</p>
+
+<div class="analogy">
+<div class="label">Analogy — Think of It Like a Kitchen</div>
+<p>To cook a meal, you need: <strong>a recipe</strong> (your C# code), <strong>a kitchen with equipment</strong> (the .NET runtime — actually runs your code), <strong>a chef's handbook of techniques</strong> (the .NET SDK — tools for building and testing), and <strong>a workbench with good lighting</strong> (Visual Studio — where you write and debug). You could cook with just the bare essentials, but a good kitchen makes you far more productive.</p>
+</div>
+
+<h3>The Four Things You Need</h3>
+
+<div class="why">
+<div class="label">Why — The .NET 10 SDK</div>
+<p>The <strong>SDK (Software Development Kit)</strong> is the toolkit that turns your C# source code into something a computer can run. It includes the compiler (which checks your code for errors and converts it to executable instructions), the runtime (which actually runs your programs), and the <code class="inline">dotnet</code> command-line tool (which lets you create projects, run code, and run tests from a command prompt).</p>
+<p><strong>Without this:</strong> You cannot write or run C# programs at all. It's the foundation everything else depends on.</p>
+</div>
+
+<div class="why">
+<div class="label">Why — Visual Studio 2022 Community</div>
+<p><strong>Visual Studio</strong> is the most popular development environment for C# on Windows. It's where you'll write code, and it gives you: IntelliSense (code completion — it suggests what to type next), the debugger (lets you pause a running program and inspect what's happening), a test runner (runs your unit tests and shows results with green/red indicators), and NuGet (a package manager — like an app store for code libraries).</p>
+<p><strong>Without this:</strong> You <em>could</em> write C# in Notepad and run it from the command line, but it would be painfully slow. Visual Studio is the professional standard tool used in the industry.</p>
+<p><strong>Community Edition is completely free</strong> — Microsoft offer it at no cost for learning, open source, and small teams.</p>
+</div>
+
+<div class="why">
+<div class="label">Why — Git</div>
+<p><strong>Git</strong> is version control software. It tracks every change you make to your code, lets you roll back mistakes, and enables teams to work on the same codebase without overwriting each other's work. Think of it like "track changes" in Word, but vastly more powerful.</p>
+<p><strong>Without this:</strong> You can still learn C#, but you can't collaborate properly or contribute to a real codebase. Every professional development team uses Git (or a Git-based tool). Learning it now is essential.</p>
+</div>
+
+<div class="why">
+<div class="label">Why — SQLite (comes automatically with EF Core)</div>
+<p><strong>SQLite</strong> is a lightweight database that stores everything in a single file on your machine. The SunSeeker application uses it to store destinations, customers, and bookings. You don't need to install it separately — EF Core (Entity Framework Core, the library that talks to databases for us) bundles it. This is why the SunSeeker app can run immediately with no database server to set up.</p>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step2')">✓ Understood — Next Step</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 2 — .NET SDK -->
+<!-- ====================================================== -->
+<div class="step" id="step2">
+<div class="step-header">
+<div class="step-num">2</div>
+<div class="step-title">
+<h2>Install the .NET 10 SDK</h2>
+<div class="sub">~5 minutes · Required for everything else</div>
+</div>
+</div>
+<div class="step-body">
+
+<div class="analogy">
+<div class="label">Analogy — Before you install Visual Studio</div>
+<p>You might wonder: "Won't Visual Studio install .NET for me?" It installs <em>a</em> version of .NET, but not necessarily .NET 10. Installing the SDK separately first means you control exactly which version you have, and you can also use the <code class="inline">dotnet</code> command-line tool independently — which is very useful for running tests and building from the terminal.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This</div>
+<ol>
+<li>Open your browser and go to: <strong>https://dotnet.microsoft.com/download/dotnet/10.0</strong></li>
+<li>Under <strong>"SDK"</strong> (not Runtime), find <strong>"Windows x64"</strong> and click <strong>Download</strong>.</li>
+<li>Run the downloaded installer (it will be named something like <code class="inline">dotnet-sdk-10.0.xxx-win-x64.exe</code>).</li>
+<li>Click through the installer — all defaults are correct. No options need changing.</li>
+<li>When it finishes, <strong>do not restart yet</strong> — carry on to the verification step.</li>
+</ol>
+</div>
+
+<div class="check">
+<div class="label">Verify It Worked</div>
+<p>Press <strong>Windows key + R</strong>, type <code class="inline">cmd</code>, press Enter. This opens a Command Prompt. Type this and press Enter:</p>
+<pre>dotnet --version</pre>
+<p>You should see a version number starting with <code class="inline">10.</code> — for example:</p>
+<div class="screen">
+<div class="titlebar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>Command Prompt</span></div>
+<div class="output"><span class="prompt">C:\Users\YourName&gt;</span> dotnet --version
+<span class="highlight">10.0.100</span>
+<span class="prompt">C:\Users\YourName&gt;</span></div>
+</div>
+<p>Also run this to see everything that's installed:</p>
+<pre>dotnet --info</pre>
+</div>
+
+<div class="warn-box">
+<div class="label">If You See 'dotnet' Is Not Recognised</div>
+<p>Close the Command Prompt window completely and open a new one — the installer adds <code class="inline">dotnet</code> to your PATH, but the old window won't see the change. If it still doesn't work after opening a fresh window, try restarting your computer, then check again.</p>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step3')">✓ .NET SDK Installed — Next Step</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 3 — Visual Studio -->
+<!-- ====================================================== -->
+<div class="step" id="step3">
+<div class="step-header">
+<div class="step-num">3</div>
+<div class="step-title">
+<h2>Install Visual Studio 2022 Community</h2>
+<div class="sub">~20–40 minutes depending on your internet speed</div>
+</div>
+</div>
+<div class="step-body">
+
+<div class="why">
+<div class="label">Why Are We Choosing Specific Workloads?</div>
+<p>Visual Studio is modular — you only download the parts you need. Each "workload" is a bundle of tools for a particular type of development. We need two specific workloads. Installing extras wastes disk space (VS with everything is over 100 GB!) and slows the installer down unnecessarily.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Download and Start the Installer</div>
+<ol>
+<li>Go to: <strong>https://visualstudio.microsoft.com/vs/community/</strong></li>
+<li>Click <strong>"Download Visual Studio"</strong> — this downloads a small bootstrapper (about 2 MB).</li>
+<li>Run the bootstrapper. After a moment, the Visual Studio Installer will open and show you workload options.</li>
+</ol>
+</div>
+
+<div class="do">
+<div class="label">Do This — Choose Your Workloads (Critical Step!)</div>
+<p>On the workload selection screen, tick <strong>exactly these two</strong>:</p>
+<ul>
+<li><strong>ASP.NET and web development</strong> — This gives you .NET 10 support, the tools to build web APIs, and everything needed for the SunSeeker application.</li>
+<li><strong>.NET desktop development</strong> — This adds .NET Framework 4.8 support, needed for the older track of the bootcamp.</li>
+</ul>
+<p>Leave everything else unticked unless you specifically know you need it.</p>
+</div>
+
+<div class="why">
+<div class="label">Why These Two?</div>
+<p>"ASP.NET and web development" includes the ASP.NET Core runtime, Razor tooling, the EF Core design tools, and — crucially — the NuGet package manager. "Desktop development" adds the .NET Framework 4.8 SDK so you can open and run legacy projects. Together, they cover both tracks of the bootcamp completely.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Individual Components (Optional but Recommended)</div>
+<p>Click the <strong>"Individual components"</strong> tab at the top. Search for and tick:</p>
+<ul>
+<li><strong>Git for Windows</strong> — installs Git as part of Visual Studio (you can skip Step 5 if you do this)</li>
+<li><strong>GitHub Extension for Visual Studio</strong> — useful for working with remote repositories</li>
+</ul>
+<p>Then click <strong>Install</strong> at the bottom right. Go make a tea ☕ — this takes a while.</p>
+</div>
+
+<div class="check">
+<div class="label">Verify It Worked</div>
+<ol>
+<li>Open Visual Studio from the Start menu.</li>
+<li>On the start screen, you should see "Create a new project", "Open a project or solution", and "Continue without code".</li>
+<li>Click <strong>Create a new project</strong>. In the search box, type <code class="inline">Console App</code>. You should see entries marked with <strong>.NET</strong> and the C# logo (purple C#). If you see them, Visual Studio is working correctly.</li>
+<li>Close the new project dialog — you don't need to create anything yet.</li>
+</ol>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step4')">✓ Visual Studio Installed — Next Step</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 4 — First Project ("Hello, SunSeeker") -->
+<!-- ====================================================== -->
+<div class="step" id="step4">
+<div class="step-header">
+<div class="step-num">4</div>
+<div class="step-title">
+<h2>Your First C# Project — "Hello, SunSeeker"</h2>
+<div class="sub">The moment you become a C# developer · ~10 minutes</div>
+</div>
+</div>
+<div class="step-body">
+
+<p>Before opening the full SunSeeker application (which has many files), let's make absolutely sure your machine can build and run a C# program. This is a quick sanity check — and it'll be the first code you ever write!</p>
+
+<div class="do">
+<div class="label">Do This — Create a Console App</div>
+<ol>
+<li>Open Visual Studio.</li>
+<li>Click <strong>Create a new project</strong>.</li>
+<li>Search for <code class="inline">Console App</code> and select the one that says <strong>Console App</strong> with Framework <strong>.NET (C#)</strong> — NOT ".NET Framework". Click <strong>Next</strong>.</li>
+<li>Project name: <code class="inline">HelloSunSeeker</code></li>
+<li>Location: Choose somewhere you'll find it easily, like <code class="inline">C:\Dev</code> or your Documents folder. <strong>Create a <code class="inline">Dev</code> folder — you'll use it for everything from now on.</strong></li>
+<li>Framework: Select <strong>.NET 10.0</strong>. Click <strong>Create</strong>.</li>
+</ol>
+</div>
+
+<div class="why">
+<div class="label">Why Is There Already Code There?</div>
+<p>Visual Studio creates a template for you — a starting point. In .NET 10, the template is just one line. This is called a "top-level statement" — you don't need a <code class="inline">class</code> or a <code class="inline">Main</code> method to get started. The compiler figures it all out. This is one of the nicest improvements in modern C#.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Write Your First Code</div>
+<p>Replace the existing code with this:</p>
+<pre>// This is a COMMENT — the compiler ignores it, but humans can read it.
+// Use comments to explain WHY your code does something, not just what it does.
+
+Console.WriteLine("Welcome to SunSeeker Holidays! ✈");
+Console.WriteLine("=".PadRight(40, '='));
+
+Console.Write("What is your name? ");    // Write doesn't add a new line
+string name = Console.ReadLine()!;       // ! tells the compiler we know this won't be null
+
+Console.WriteLine($"Hello, {name}! Let's find you a holiday.");
+// The $ before the string is "string interpolation" — it lets you embed
+// variable values directly in text using {variableName}</pre>
+</div>
+
+<div class="do">
+<div class="label">Do This — Run It</div>
+<p>Press <strong>F5</strong> (or the green ▶ "Debug" button at the top). A console window opens, prints the welcome message, and waits for you to type your name. Type it and press Enter.</p>
+</div>
+
+<div class="check">
+<div class="label">Verify It Worked</div>
+<p>You should see output like this in the console window:</p>
+<div class="screen">
+<div class="titlebar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>HelloSunSeeker (running)</span></div>
+<div class="output">Welcome to SunSeeker Holidays! ✈
+<span class="highlight">========================================</span>
+What is your name? <span class="prompt">Emma</span>
+Hello, Emma! Let's find you a holiday.</div>
+</div>
+</div>
+
+<div class="analogy">
+<div class="label">What Just Happened?</div>
+<p>When you pressed F5, Visual Studio: <strong>(1)</strong> Compiled your code — converted your C# text into an executable your computer can run. <strong>(2)</strong> Ran the program in "debug mode" — meaning it can pause the program if something goes wrong and show you exactly what's happening. <strong>(3)</strong> Displayed the output in a console window. You just wrote, compiled, and ran your first C# program. That's the full development cycle — and you'll repeat it thousands of times.</p>
+</div>
+
+<div class="do">
+<div class="label">Deliberately Break It (Important Exercise!)</div>
+<p>Change <code class="inline">Console.WriteLine</code> to <code class="inline">Console.WriteLime</code> (a typo). Notice what happens <em>before</em> you even press F5 — a red squiggle appears under the typo. This is the compiler catching your mistake in real time. As testers, you know bugs are cheaper to find early. The compiler finds them at the earliest possible moment: as you type.</p>
+<p>Fix the typo before moving on.</p>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step5')">✓ First Program Running — Next Step</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 5 — Git -->
+<!-- ====================================================== -->
+<div class="step" id="step5">
+<div class="step-header">
+<div class="step-num">5</div>
+<div class="step-title">
+<h2>Install Git — Version Control</h2>
+<div class="sub">~5 minutes · Skip if you ticked "Git for Windows" in Visual Studio</div>
+</div>
+</div>
+<div class="step-body">
+
+<div class="why">
+<div class="label">Why Git?</div>
+<p>Imagine you're writing a long test plan document. Suddenly you realise the version from 3 days ago was better. Without version control, you'd be hunting through email attachments or hoping you kept a copy. Git solves this permanently — it remembers every version of every file, who changed it, and why (from the commit message). Every professional codebase uses it. Learning to use Git from day one builds the right habit.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This (if Git is not already installed)</div>
+<ol>
+<li>Go to <strong>https://git-scm.com/download/win</strong></li>
+<li>The download starts automatically. Run the installer.</li>
+<li><strong>Important settings during install:</strong>
+<ul>
+<li>"Default editor used by Git" → change to <strong>Visual Studio Code</strong> or <strong>Notepad</strong> if VS Code isn't installed. The default (Vim) is notoriously confusing for beginners.</li>
+<li>"Adjusting your PATH environment" → select <strong>"Git from the command line and also from 3rd-party software"</strong> (this is usually the recommended option that's already selected).</li>
+<li>All other settings: accept defaults.</li>
+</ul>
+</li>
+</ol>
+</div>
+
+<div class="do">
+<div class="label">Do This — Tell Git Who You Are</div>
+<p>Open a new Command Prompt (or the "Developer Command Prompt" from the Visual Studio menu). Run these two commands, replacing the placeholders with your actual details:</p>
+<pre>git config --global user.name "Your Name"
+git config --global user.email "your.email@company.com"</pre>
+<p>Git stamps every change ("commit") with your name and email. This is how your team knows who made each change — it's like initials on a document.</p>
+</div>
+
+<div class="check">
+<div class="label">Verify It Worked</div>
+<pre>git --version</pre>
+<div class="screen">
+<div class="titlebar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>Command Prompt</span></div>
+<div class="output"><span class="prompt">C:\Dev&gt;</span> git --version
+<span class="highlight">git version 2.47.0.windows.2</span></div>
+</div>
+</div>
+
+<div class="do">
+<div class="label">Do This — Put Your Hello Project Under Version Control</div>
+<p>Let's immediately practice the Git workflow on your HelloSunSeeker project. Open the "Developer Command Prompt for VS 2022" from the Start menu (this has all Visual Studio tools available) and run:</p>
+<pre>cd C:\Dev\HelloSunSeeker
+git init
+git add .
+git commit -m "My first C# program - Hello SunSeeker"</pre>
+<p><strong>What just happened:</strong> <code class="inline">git init</code> created a hidden <code class="inline">.git</code> folder that starts tracking changes. <code class="inline">git add .</code> staged all your files (told Git "include these in the next snapshot"). <code class="inline">git commit -m "..."</code> took the snapshot with a descriptive message. Run <code class="inline">git log</code> to see your commit history — it already has one entry!</p>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step6')">✓ Git Ready — Next Step</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 6 — Open SunSeeker App -->
+<!-- ====================================================== -->
+<div class="step" id="step6">
+<div class="step-header">
+<div class="step-num">6</div>
+<div class="step-title">
+<h2>Open and Run the SunSeeker Application</h2>
+<div class="sub">The working reference app from the bootcamp · ~10 minutes</div>
+</div>
+</div>
+<div class="step-body">
+
+<div class="why">
+<div class="label">Why Open This App?</div>
+<p>The SunSeeker application is the "finished product" — it shows you where you're heading. By running it first, you can see the full working app (holiday listings, booking system, customer management) <em>before</em> you start building it piece by piece through the bootcamp modules. Understanding the destination makes the journey much easier.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Copy the Project to Your Dev Folder</div>
+<p>Copy the <code class="inline">SunSeekerHolidays</code> folder (the one containing this guide) to <code class="inline">C:\Dev\SunSeekerHolidays</code>. Your folder structure should look like this:</p>
+<div class="screen">
+<div class="titlebar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>File Explorer</span></div>
+<div class="output">📁 C:\Dev\
+  📁 HelloSunSeeker\     ← your first program from Step 4
+  📁 SunSeekerHolidays\  ← the reference application
+    📄 SunSeekerHolidays.sln
+    📁 src\
+    📁 tests\
+    📄 README.md</div>
+</div>
+</div>
+
+<div class="do">
+<div class="label">Do This — Open in Visual Studio</div>
+<ol>
+<li>Open Visual Studio.</li>
+<li>Click <strong>"Open a project or solution"</strong>.</li>
+<li>Navigate to <code class="inline">C:\Dev\SunSeekerHolidays</code> and select <strong>SunSeekerHolidays.sln</strong>. Click <strong>Open</strong>.</li>
+<li>Visual Studio loads the solution. In the <strong>Solution Explorer</strong> panel on the right, you'll see 5 projects listed. This might take a minute the first time — it downloads NuGet packages from the internet.</li>
+</ol>
+</div>
+
+<div class="why">
+<div class="label">Why Does It Download Things?</div>
+<p>The project references libraries (packages) like Entity Framework Core and xUnit. These aren't included in the project files — they're listed as dependencies and downloaded automatically from NuGet (Microsoft's package registry). This is identical to how npm works in JavaScript or pip in Python. The first run downloads them; after that, they're cached on your machine.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Set the Startup Project and Run</div>
+<ol>
+<li>In Solution Explorer, right-click on <strong>SunSeeker.Api</strong> and select <strong>"Set as Startup Project"</strong>. A bold font confirms it's selected.</li>
+<li>Press <strong>F5</strong> (or the green ▶ button). The first build takes a moment — subsequent builds are much faster.</li>
+<li>A browser tab should open automatically at <code class="inline">https://localhost:5001</code> or similar. If it doesn't, open your browser and go there manually.</li>
+</ol>
+</div>
+
+<div class="check">
+<div class="label">What You Should See</div>
+<p>The SunSeeker Holidays frontend — destination cards with photos, search and filter controls, and a navigation bar with Destinations, Bookings, and Customers. The app is seeded with 10 destinations across 8 countries. Try searching for "Greece" or filtering by "Villa".</p>
+</div>
+
+<div class="warn-box">
+<div class="label">If You See a Security Warning</div>
+<p>You may see a browser warning about "Your connection is not private" or a certificate error. This is because the development server uses a self-signed HTTPS certificate. Click <strong>"Advanced"</strong> and then <strong>"Proceed to localhost (unsafe)"</strong> — it's perfectly safe on your own machine. Alternatively, use <code class="inline">http://localhost:5000</code> (note: http not https).</p>
+</div>
+
+<div class="warn-box">
+<div class="label">If You Get a Build Error About Missing Packages</div>
+<p>Right-click the solution (the top item in Solution Explorer) and select <strong>"Restore NuGet Packages"</strong>. Wait for it to finish, then try building again (Ctrl+Shift+B to build without running).</p>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step7')">✓ SunSeeker App Running — Next Step</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 7 — Run the Tests -->
+<!-- ====================================================== -->
+<div class="step" id="step7">
+<div class="step-header">
+<div class="step-num">7</div>
+<div class="step-title">
+<h2>Run the Unit Tests</h2>
+<div class="sub">Your first experience of automated testing as a developer · ~5 minutes</div>
+</div>
+</div>
+<div class="step-body">
+
+<div class="why">
+<div class="label">Why Run Tests Before Writing Any Code?</div>
+<p>As manual testers, you know the value of a regression suite — tests that verify existing functionality still works after a change. In development, automated tests do this job. Running the existing tests first: confirms your machine is set up correctly (if tests pass, everything compiled and ran), shows you what good tests look like, and gives you a safety net — if you later change something and a test breaks, you know immediately what went wrong.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Open Test Explorer</div>
+<ol>
+<li>In Visual Studio, go to the menu: <strong>Test → Test Explorer</strong> (or press <strong>Ctrl+E, T</strong>).</li>
+<li>The Test Explorer panel opens, usually on the left or bottom. You'll see a list of tests grouped by project and class.</li>
+<li>Click the <strong>▶ Run All Tests</strong> button (the green double-arrow at the top of Test Explorer).</li>
+</ol>
+</div>
+
+<div class="check">
+<div class="label">What You Should See</div>
+<p>After a moment, all tests should show a <span style="color:#22c55e">●</span> green icon. You'll see tests like:</p>
+<div class="screen">
+<div class="titlebar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>Test Explorer</span></div>
+<div class="output"><span class="highlight">✔ All Tests (25)</span>
+  ✔ SunSeeker.Tests
+    ✔ Unit
+      ✔ DestinationEntityTests (7)
+      ✔ CustomerEntityTests (6)
+      ✔ BookingEntityTests (8)
+      ✔ DestinationServiceTests (5)
+      ✔ BookingServiceTests (5)
+    ✔ Integration
+      ✔ ApiIntegrationTests (4)</div>
+</div>
+</div>
+
+<div class="analogy">
+<div class="label">Tester's Insight — You Already Know This</div>
+<p>Look at the test names: <code class="inline">Create_WithPastCheckIn_ShouldThrow</code>, <code class="inline">Cancel_WhenAlreadyCancelled_ShouldThrow</code>, <code class="inline">ApplyDiscount_EarlyBirdMoreThan90Days_ShouldGive15Percent</code>. These read exactly like test cases in your test management tool — because that's exactly what they are. The only difference is that a computer runs them in milliseconds instead of a human running them in minutes. Your manual testing expertise has given you an enormous head start over developers who've never done systematic testing.</p>
+</div>
+
+<div class="do">
+<div class="label">Do This — Run Tests from the Command Line Too</div>
+<p>Open the Developer Command Prompt, navigate to the solution folder, and run:</p>
+<pre>cd C:\Dev\SunSeekerHolidays
+dotnet test</pre>
+<div class="screen">
+<div class="titlebar"><div class="dot r"></div><div class="dot y"></div><div class="dot g"></div><span>Developer Command Prompt</span></div>
+<div class="output"><span class="prompt">C:\Dev\SunSeekerHolidays&gt;</span> dotnet test
+Build started...
+Build succeeded.
+Test run for SunSeeker.Tests.dll
+<span class="highlight">Passed!  - Failed: 0, Passed: 25, Skipped: 0</span></div>
+</div>
+<p>This is how tests are run in a CI/CD pipeline (automated build systems). Learning the CLI version is just as important as the Visual Studio UI version.</p>
+</div>
+
+<button class="done-btn" onclick="markDone(this, 'step8')">✓ All Tests Pass — Final Check</button>
+</div>
+</div>
+
+<!-- ====================================================== -->
+<!-- STEP 8 — Full Verification Checklist -->
+<!-- ====================================================== -->
+<div class="step" id="step8">
+<div class="step-header">
+<div class="step-num">8</div>
+<div class="step-title">
+<h2>Final Verification — Your Machine Checklist</h2>
+<div class="sub">Sign off before you start Module 1</div>
+</div>
+</div>
+<div class="step-body">
+
+<p>Work through each item below. If any are red, refer to the troubleshooting table before starting the bootcamp.</p>
+
+<div style="margin:1rem 0">
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>.NET 10 SDK installed</strong> — <code class="inline">dotnet --version</code> shows <code class="inline">10.x.x</code></span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>Visual Studio 2022 opens</strong> — with ASP.NET and Desktop workloads installed</span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>HelloSunSeeker runs</strong> — you can write, run, and see output from your first program</span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>Git installed</strong> — <code class="inline">git --version</code> shows a version number</span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>Git configured</strong> — your name and email are set in global config</span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>SunSeeker app loads</strong> — destination cards visible in the browser</span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>Swagger UI accessible</strong> — <code class="inline">http://localhost:5000/swagger</code> shows the API documentation</span></label>
+<label style="display:flex;gap:.75rem;align-items:flex-start;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" style="margin-top:.2rem;accent-color:var(--green)"> <span><strong>All 25 unit tests pass</strong> — green in Test Explorer and via <code class="inline">dotnet test</code></span></label>
+</div>
+
+<h3>Troubleshooting Quick Reference</h3>
+<table>
+<tr><th>Problem</th><th>Most Likely Cause</th><th>Fix</th></tr>
+<tr><td>'dotnet' not recognised</td><td>PATH not updated</td><td>Open a NEW Command Prompt window after install; restart if still broken</td></tr>
+<tr><td>Build error: "project targets .NET 10.0 which is not installed"</td><td>Wrong SDK version</td><td>Run <code class="inline">dotnet --list-sdks</code> — you need one starting with 10</td></tr>
+<tr><td>NuGet restore fails</td><td>No internet or proxy blocking</td><td>Check your internet connection; corporate proxy may need configuring</td></tr>
+<tr><td>Port already in use</td><td>Another app on 5000/5001</td><td>Stop other web servers; or change port in <code class="inline">appsettings.json</code></td></tr>
+<tr><td>Browser shows SSL cert error</td><td>Dev certificate not trusted</td><td>Run <code class="inline">dotnet dev-certs https --trust</code> in Command Prompt; restart browser</td></tr>
+<tr><td>Tests fail: "database error"</td><td>In-memory DB not resetting</td><td>Delete <code class="inline">sunseeker.db</code> from the API project folder and re-run</td></tr>
+<tr><td>Visual Studio says "workload missing"</td><td>Workload not installed</td><td>Open Visual Studio Installer (Start menu) → Modify → add missing workload</td></tr>
+</table>
+
+</div>
+</div>
+
+<!-- Finish card -->
+<div class="finish">
+<h2>You're Ready to Start Module 1! 🎉</h2>
+<p>Your machine is set up, you've run your first C# program, you've seen the finished SunSeeker application, and all tests are green. Open the bootcamp curriculum and begin Module 1: <em>Hello C# — Your First Program</em>.</p>
+<p style="margin-top:.75rem;font-size:.9rem">Remember: every professional developer was once exactly where you are right now.</p>
+</div>
+
+</div><!-- end container -->
+
+<footer>SunSeeker Holidays C# Bootcamp — Windows Setup Guide</footer>
+
+<script>
+const DONE_KEY = 'setup-done';
+let done = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+
+function markDone(btn, nextId) {
+    const step = btn.closest('.step');
+    const stepNum = [...document.querySelectorAll('.step')].indexOf(step) + 1;
+    done.add(stepNum);
+    localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+    btn.classList.add('ticked');
+    btn.textContent = '✔ Done!';
+    updatePills();
+    const next = document.getElementById(nextId);
+    if (next) setTimeout(() => next.scrollIntoView({behavior:'smooth', block:'start'}), 400);
+}
+
+function updatePills() {
+    document.querySelectorAll('.step-pill').forEach((pill, i) => {
+        const num = i + 1;
+        pill.classList.remove('active', 'done');
+        if (done.has(num)) pill.classList.add('done');
+    });
+}
+
+function goTo(id) {
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+updatePills();
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    BEST PRACTICE: The Infrastructure layer is where external dependencies live.
+    This is the ONLY project that references EF Core, database providers, etc.
+
+    It implements the interfaces defined in the Domain layer.
+    The Application layer and Domain layer never know about EF Core.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EF Core with SQLite — lightweight, no SQL Server needed, perfect for learning -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SunSeeker.Domain\SunSeeker.Domain.csproj" />
+  </ItemGroup>
+</Project>

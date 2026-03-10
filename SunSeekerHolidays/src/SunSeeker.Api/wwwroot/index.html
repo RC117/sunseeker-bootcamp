@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SunSeeker Holidays</title>
+<style>
+:root{--bg:#fafbfc;--card:#fff;--primary:#2563eb;--primary-dark:#1d4ed8;--accent:#f59e0b;--text:#1e293b;--dim:#64748b;--border:#e2e8f0;--success:#22c55e;--danger:#ef4444;--radius:12px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+a{color:var(--primary);text-decoration:none}
+
+/* Header */
+header{background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 50%,#0891b2 100%);color:#fff;padding:2rem;text-align:center}
+header h1{font-size:2rem;font-weight:800;margin-bottom:.25rem}
+header p{opacity:.85;font-size:1rem}
+nav{display:flex;gap:.5rem;justify-content:center;margin-top:1rem;flex-wrap:wrap}
+nav button{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:.45rem 1.2rem;border-radius:999px;cursor:pointer;font-size:.9rem;transition:.2s}
+nav button:hover,nav button.active{background:#fff;color:var(--primary)}
+
+/* Layout */
+.container{max-width:1100px;margin:0 auto;padding:1.5rem}
+
+/* Search bar */
+.search-bar{display:flex;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.search-bar input,.search-bar select{padding:.6rem 1rem;border:1px solid var(--border);border-radius:var(--radius);font-size:.9rem;background:#fff}
+.search-bar input{flex:1;min-width:200px}
+.search-bar button{background:var(--primary);color:#fff;border:none;padding:.6rem 1.5rem;border-radius:var(--radius);cursor:pointer;font-weight:600;transition:.2s}
+.search-bar button:hover{background:var(--primary-dark)}
+
+/* Cards grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.25rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:.2s}
+.card:hover{box-shadow:0 4px 20px rgba(0,0,0,.08);transform:translateY(-2px)}
+.card img{width:100%;height:180px;object-fit:cover;background:#e2e8f0}
+.card-body{padding:1rem}
+.card-body h3{font-size:1.1rem;margin-bottom:.25rem}
+.card-body .location{color:var(--dim);font-size:.85rem;margin-bottom:.5rem}
+.card-body .meta{display:flex;gap:.75rem;font-size:.85rem;color:var(--dim);margin-bottom:.75rem;flex-wrap:wrap}
+.card-body .price{font-size:1.3rem;font-weight:700;color:var(--primary)}
+.card-body .price span{font-size:.85rem;font-weight:400;color:var(--dim)}
+.stars{color:var(--accent)}
+.tag{display:inline-block;background:rgba(37,99,235,.1);color:var(--primary);padding:.15rem .5rem;border-radius:4px;font-size:.75rem;font-weight:600}
+.card-actions{padding:.75rem 1rem;border-top:1px solid var(--border);display:flex;gap:.5rem}
+.btn{padding:.45rem 1rem;border-radius:8px;border:none;cursor:pointer;font-size:.85rem;font-weight:600;transition:.2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-outline:hover{background:var(--bg)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-success{background:var(--success);color:#fff}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:1rem}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:var(--radius);width:100%;max-width:500px;max-height:90vh;overflow-y:auto;padding:1.5rem}
+.modal h2{margin-bottom:1rem;font-size:1.3rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.85rem;font-weight:600;margin-bottom:.25rem;color:var(--dim)}
+.form-group input,.form-group select{width:100%;padding:.5rem .75rem;border:1px solid var(--border);border-radius:8px;font-size:.9rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.modal-actions{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1.25rem}
+
+/* Bookings list */
+.booking-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem}
+.booking-info h3{font-size:1rem;margin-bottom:.25rem}
+.booking-info .ref{color:var(--dim);font-size:.8rem;font-family:monospace}
+.booking-info .dates{font-size:.85rem;color:var(--dim)}
+.booking-cost{text-align:right}
+.booking-cost .total{font-size:1.2rem;font-weight:700;color:var(--primary)}
+.status{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.75rem;font-weight:600}
+.status-Confirmed{background:rgba(34,197,94,.1);color:#16a34a}
+.status-Pending{background:rgba(245,158,11,.1);color:#d97706}
+.status-Cancelled{background:rgba(239,68,68,.1);color:#dc2626}
+
+/* Customer cards */
+.customer-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;margin-bottom:.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.tier{padding:.2rem .6rem;border-radius:4px;font-size:.75rem;font-weight:700}
+.tier-Bronze{background:rgba(180,83,9,.1);color:#92400e}
+.tier-Silver{background:rgba(107,114,128,.1);color:#4b5563}
+.tier-Gold{background:rgba(245,158,11,.1);color:#d97706}
+.tier-Platinum{background:rgba(99,102,241,.1);color:#6366f1}
+
+/* Toasts */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:.75rem 1.25rem;border-radius:8px;color:#fff;font-weight:600;z-index:2000;animation:slideIn .3s ease;font-size:.9rem}
+.toast-success{background:var(--success)}
+.toast-error{background:var(--danger)}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Empty state */
+.empty{text-align:center;padding:3rem;color:var(--dim)}
+.empty h3{margin-bottom:.5rem;color:var(--text)}
+
+/* Loading */
+.loading{text-align:center;padding:2rem;color:var(--dim)}
+</style>
+</head>
+<body>
+
+<header>
+<h1>SunSeeker Holidays</h1>
+<p>Find your perfect getaway — powered by .NET 10</p>
+<nav>
+<button class="active" onclick="showSection('destinations')">Destinations</button>
+<button onclick="showSection('bookings')">Bookings</button>
+<button onclick="showSection('customers')">Customers</button>
+<button onclick="window.open('/swagger','_blank')">API Docs (Swagger)</button>
+</nav>
+</header>
+
+<div class="container">
+<!-- DESTINATIONS SECTION -->
+<div id="section-destinations">
+<div class="search-bar">
+<input type="text" id="searchKeyword" placeholder="Search destinations..." onkeyup="if(event.key==='Enter')searchDestinations()">
+<select id="filterType">
+<option value="">All Types</option>
+<option value="0">Hotel</option>
+<option value="1">Villa</option>
+<option value="2">Apartment</option>
+<option value="3">Hostel</option>
+<option value="4">Resort</option>
+</select>
+<select id="filterStars">
+<option value="">Any Stars</option>
+<option value="5">5 Stars</option>
+<option value="4">4+ Stars</option>
+<option value="3">3+ Stars</option>
+</select>
+<button onclick="searchDestinations()">Search</button>
+</div>
+<div id="destinationGrid" class="grid"></div>
+</div>
+
+<!-- BOOKINGS SECTION -->
+<div id="section-bookings" style="display:none">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+<h2>All Bookings</h2>
+</div>
+<div id="bookingsList"></div>
+</div>
+
+<!-- CUSTOMERS SECTION -->
+<div id="section-customers" style="display:none">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+<h2>Customers</h2>
+<button class="btn btn-primary" onclick="showNewCustomerModal()">+ New Customer</button>
+</div>
+<div id="customersList"></div>
+</div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+<div class="modal">
+<h2>Book: <span id="bookingDestName"></span></h2>
+<input type="hidden" id="bookingDestId">
+<div class="form-group">
+<label>Customer</label>
+<select id="bookingCustomer"></select>
+</div>
+<div class="form-row">
+<div class="form-group">
+<label>Check-in</label>
+<input type="date" id="bookingCheckIn">
+</div>
+<div class="form-group">
+<label>Check-out</label>
+<input type="date" id="bookingCheckOut">
+</div>
+</div>
+<div class="form-group">
+<label>Number of Guests</label>
+<input type="number" id="bookingGuests" min="1" max="20" value="2">
+</div>
+<div class="modal-actions">
+<button class="btn btn-outline" onclick="closeModal('bookingModal')">Cancel</button>
+<button class="btn btn-primary" onclick="createBooking()">Confirm Booking</button>
+</div>
+</div>
+</div>
+
+<!-- CUSTOMER MODAL -->
+<div class="modal-overlay" id="customerModal">
+<div class="modal">
+<h2>New Customer</h2>
+<div class="form-row">
+<div class="form-group">
+<label>First Name</label>
+<input type="text" id="custFirstName" placeholder="Emma">
+</div>
+<div class="form-group">
+<label>Last Name</label>
+<input type="text" id="custLastName" placeholder="Wilson">
+</div>
+</div>
+<div class="form-group">
+<label>Email</label>
+<input type="email" id="custEmail" placeholder="emma@example.com">
+</div>
+<div class="form-group">
+<label>Phone</label>
+<input type="tel" id="custPhone" placeholder="+44 7700 900000">
+</div>
+<div class="modal-actions">
+<button class="btn btn-outline" onclick="closeModal('customerModal')">Cancel</button>
+<button class="btn btn-primary" onclick="createCustomer()">Create Customer</button>
+</div>
+</div>
+</div>
+
+<script>
+const API = '';  // Same origin
+
+// ---- API Helper ----
+async function api(method, path, body = null) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API + path, opts);
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Request failed' }));
+        throw new Error(err.error || `HTTP ${res.status}`);
+    }
+    if (res.status === 204) return null;
+    return res.json();
+}
+
+// ---- Toast notifications ----
+function toast(message, type = 'success') {
+    const el = document.createElement('div');
+    el.className = `toast toast-${type}`;
+    el.textContent = message;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+}
+
+// ---- Navigation ----
+function showSection(name) {
+    document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+    document.getElementById(`section-${name}`).style.display = 'block';
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    if (name === 'destinations') loadDestinations();
+    if (name === 'bookings') loadBookings();
+    if (name === 'customers') loadCustomers();
+}
+
+// ---- Stars helper ----
+function starsHtml(rating) {
+    return '<span class="stars">' + '&#9733;'.repeat(rating) + '&#9734;'.repeat(5 - rating) + '</span>';
+}
+
+// ====================================================
+// DESTINATIONS
+// ====================================================
+async function loadDestinations() {
+    const grid = document.getElementById('destinationGrid');
+    grid.innerHTML = '<div class="loading">Loading destinations...</div>';
+    try {
+        const data = await api('GET', '/api/destinations');
+        if (!data.length) {
+            grid.innerHTML = '<div class="empty"><h3>No destinations found</h3><p>Try a different search or add some destinations via the API.</p></div>';
+            return;
+        }
+        grid.innerHTML = data.map(d => `
+            <div class="card">
+                <img src="${d.imageUrl || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400'}"
+                     alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400'">
+                <div class="card-body">
+                    <h3>${d.name}</h3>
+                    <div class="location">${d.country}</div>
+                    <div class="meta">
+                        ${starsHtml(d.starRating)}
+                        <span class="tag">${d.accommodationType}</span>
+                    </div>
+                    <div class="price">&pound;${d.pricePerNight.toFixed(2)} <span>/night</span></div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="showBookingModal(${d.id}, '${d.name.replace(/'/g,"\\'")}')">Book Now</button>
+                    <button class="btn btn-outline" onclick="viewDestination(${d.id})">Details</button>
+                </div>
+            </div>
+        `).join('');
+    } catch (e) {
+        grid.innerHTML = `<div class="empty"><h3>Error loading destinations</h3><p>${e.message}</p></div>`;
+    }
+}
+
+async function searchDestinations() {
+    const keyword = document.getElementById('searchKeyword').value;
+    const type = document.getElementById('filterType').value;
+    const stars = document.getElementById('filterStars').value;
+
+    let params = new URLSearchParams();
+    if (keyword) params.append('keyword', keyword);
+    if (type) params.append('type', type);
+    if (stars) params.append('minStarRating', stars);
+
+    const grid = document.getElementById('destinationGrid');
+    grid.innerHTML = '<div class="loading">Searching...</div>';
+    try {
+        const url = params.toString() ? `/api/destinations?${params}` : '/api/destinations';
+        const data = await api('GET', url);
+        if (!data.length) {
+            grid.innerHTML = '<div class="empty"><h3>No results</h3><p>Try adjusting your search filters.</p></div>';
+            return;
+        }
+        // Re-use the same rendering (call loadDestinations logic)
+        grid.innerHTML = data.map(d => `
+            <div class="card">
+                <img src="${d.imageUrl || 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400'}"
+                     alt="${d.name}" onerror="this.src='https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400'">
+                <div class="card-body">
+                    <h3>${d.name}</h3>
+                    <div class="location">${d.country}</div>
+                    <div class="meta">
+                        ${starsHtml(d.starRating)}
+                        <span class="tag">${d.accommodationType}</span>
+                    </div>
+                    <div class="price">&pound;${d.pricePerNight.toFixed(2)} <span>/night</span></div>
+                </div>
+                <div class="card-actions">
+                    <button class="btn btn-primary" onclick="showBookingModal(${d.id}, '${d.name.replace(/'/g,"\\'")}')">Book Now</button>
+                </div>
+            </div>
+        `).join('');
+    } catch (e) {
+        grid.innerHTML = `<div class="empty"><h3>Search error</h3><p>${e.message}</p></div>`;
+    }
+}
+
+async function viewDestination(id) {
+    try {
+        const d = await api('GET', `/api/destinations/${id}`);
+        alert(`${d.name} (${d.country})\n${d.accommodationType} - ${d.starRating} Stars\n\n${d.description}\n\nPrice: £${d.pricePerNight}/night\nMax Guests: ${d.maxGuests}\nAvailable: ${d.isAvailable ? 'Yes' : 'No'}`);
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ====================================================
+// BOOKINGS
+// ====================================================
+async function showBookingModal(destId, destName) {
+    document.getElementById('bookingDestId').value = destId;
+    document.getElementById('bookingDestName').textContent = destName;
+
+    // Set default dates (tomorrow + 7 days)
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 30);
+    const weekLater = new Date(tomorrow); weekLater.setDate(weekLater.getDate() + 7);
+    document.getElementById('bookingCheckIn').value = tomorrow.toISOString().split('T')[0];
+    document.getElementById('bookingCheckOut').value = weekLater.toISOString().split('T')[0];
+
+    // Load customers dropdown
+    try {
+        const customers = await api('GET', '/api/customers');
+        const select = document.getElementById('bookingCustomer');
+        select.innerHTML = customers.map(c => `<option value="${c.id}">${c.fullName} (${c.email})</option>`).join('');
+        if (!customers.length) select.innerHTML = '<option value="">No customers — create one first</option>';
+    } catch (e) { toast('Could not load customers', 'error'); }
+
+    document.getElementById('bookingModal').classList.add('show');
+}
+
+async function createBooking() {
+    const data = {
+        destinationId: parseInt(document.getElementById('bookingDestId').value),
+        customerId: parseInt(document.getElementById('bookingCustomer').value),
+        checkIn: document.getElementById('bookingCheckIn').value,
+        checkOut: document.getElementById('bookingCheckOut').value,
+        numberOfGuests: parseInt(document.getElementById('bookingGuests').value)
+    };
+    try {
+        const booking = await api('POST', '/api/bookings', data);
+        toast(`Booking confirmed! Ref: ${booking.bookingReference} — Total: £${booking.totalCost.toFixed(2)}`);
+        closeModal('bookingModal');
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+async function loadBookings() {
+    const list = document.getElementById('bookingsList');
+    list.innerHTML = '<div class="loading">Loading bookings...</div>';
+    try {
+        const data = await api('GET', '/api/bookings');
+        if (!data.length) {
+            list.innerHTML = '<div class="empty"><h3>No bookings yet</h3><p>Go to Destinations and book your first holiday!</p></div>';
+            return;
+        }
+        list.innerHTML = data.map(b => `
+            <div class="booking-card">
+                <div class="booking-info">
+                    <h3>${b.destinationName}</h3>
+                    <div class="ref">${b.bookingReference}</div>
+                    <div class="dates">${new Date(b.checkIn).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'})} — ${new Date(b.checkOut).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'})} (${b.numberOfGuests} guests)</div>
+                </div>
+                <div class="booking-cost">
+                    <div class="total">&pound;${b.totalCost.toFixed(2)}</div>
+                    <span class="status status-${b.status}">${b.status}</span>
+                    ${b.status === 'Confirmed' ? `<br><button class="btn btn-danger" style="margin-top:.5rem;font-size:.75rem" onclick="cancelBooking('${b.bookingReference}')">Cancel</button>` : ''}
+                </div>
+            </div>
+        `).join('');
+    } catch (e) { list.innerHTML = `<div class="empty"><h3>Error</h3><p>${e.message}</p></div>`; }
+}
+
+async function cancelBooking(ref) {
+    if (!confirm(`Cancel booking ${ref}?`)) return;
+    try {
+        await api('POST', `/api/bookings/${ref}/cancel`);
+        toast(`Booking ${ref} cancelled`);
+        loadBookings();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ====================================================
+// CUSTOMERS
+// ====================================================
+async function loadCustomers() {
+    const list = document.getElementById('customersList');
+    list.innerHTML = '<div class="loading">Loading customers...</div>';
+    try {
+        const data = await api('GET', '/api/customers');
+        if (!data.length) {
+            list.innerHTML = '<div class="empty"><h3>No customers yet</h3><p>Create your first customer to start booking holidays.</p></div>';
+            return;
+        }
+        list.innerHTML = data.map(c => `
+            <div class="customer-card">
+                <div>
+                    <strong>${c.fullName}</strong><br>
+                    <span style="color:var(--dim);font-size:.85rem">${c.email} | ${c.phone || 'No phone'}</span>
+                </div>
+                <div style="text-align:right">
+                    <span class="tier tier-${c.loyaltyTier}">${c.loyaltyTier}</span>
+                    <br><span style="font-size:.85rem;color:var(--dim)">${c.loyaltyPoints} points</span>
+                </div>
+            </div>
+        `).join('');
+    } catch (e) { list.innerHTML = `<div class="empty"><h3>Error</h3><p>${e.message}</p></div>`; }
+}
+
+function showNewCustomerModal() {
+    document.getElementById('customerModal').classList.add('show');
+}
+
+async function createCustomer() {
+    const data = {
+        firstName: document.getElementById('custFirstName').value,
+        lastName: document.getElementById('custLastName').value,
+        email: document.getElementById('custEmail').value,
+        phone: document.getElementById('custPhone').value
+    };
+    try {
+        const customer = await api('POST', '/api/customers', data);
+        toast(`Customer ${customer.fullName} created!`);
+        closeModal('customerModal');
+        loadCustomers();
+    } catch (e) { toast(e.message, 'error'); }
+}
+
+// ---- Modal helpers ----
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) closeModal(m.id); });
+});
+
+// ---- Init ----
+loadDestinations();
+</script>
+</body>
+</html>

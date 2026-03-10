@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    BEST PRACTICE: The Domain project has ZERO external dependencies.
+    It contains only your business entities, interfaces, enums, and exceptions.
+    This is the innermost layer of Clean Architecture — it knows nothing about
+    databases, web frameworks, or any infrastructure.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>
